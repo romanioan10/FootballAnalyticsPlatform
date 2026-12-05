@@ -1,0 +1,250 @@
+{
+  "uid": "liga-history",
+  "title": "Historical La Liga 2015/16",
+  "schemaVersion": 39,
+  "version": 1,
+  "timezone": "browser",
+  "refresh": "",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Season results · points order (ties by team ID)",
+      "type": "table",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/historical/teams",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "name",
+              "text": "name",
+              "type": "string"
+            },
+            {
+              "selector": "matches_played",
+              "text": "matches played",
+              "type": "number"
+            },
+            {
+              "selector": "wins",
+              "text": "wins",
+              "type": "number"
+            },
+            {
+              "selector": "draws",
+              "text": "draws",
+              "type": "number"
+            },
+            {
+              "selector": "losses",
+              "text": "losses",
+              "type": "number"
+            },
+            {
+              "selector": "goals_for",
+              "text": "goals for",
+              "type": "number"
+            },
+            {
+              "selector": "goals_against",
+              "text": "goals against",
+              "type": "number"
+            },
+            {
+              "selector": "points",
+              "text": "points",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "StatsBomb event coverage by team · blank means unobserved",
+      "type": "table",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/historical/teams",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "name",
+              "text": "name",
+              "type": "string"
+            },
+            {
+              "selector": "event_matches",
+              "text": "event matches",
+              "type": "number"
+            },
+            {
+              "selector": "shots",
+              "text": "shots",
+              "type": "number"
+            },
+            {
+              "selector": "pass_attempts",
+              "text": "pass attempts",
+              "type": "number"
+            },
+            {
+              "selector": "completed_passes",
+              "text": "completed passes",
+              "type": "number"
+            },
+            {
+              "selector": "pass_completion_pct",
+              "text": "pass completion pct",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Top passers · processed match sample",
+      "type": "table",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/historical/players?limit=10",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "name",
+              "text": "name",
+              "type": "string"
+            },
+            {
+              "selector": "team_id",
+              "text": "team id",
+              "type": "number"
+            },
+            {
+              "selector": "pass_attempts",
+              "text": "pass attempts",
+              "type": "number"
+            },
+            {
+              "selector": "completed_passes",
+              "text": "completed passes",
+              "type": "number"
+            },
+            {
+              "selector": "shots",
+              "text": "shots",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Top shooters · processed match sample",
+      "type": "barchart",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/historical/players?sort=shots&limit=10",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "name",
+              "text": "name",
+              "type": "string"
+            },
+            {
+              "selector": "shots",
+              "text": "shots",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ]
+    }
+  ]
+}

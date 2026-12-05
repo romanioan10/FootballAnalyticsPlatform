@@ -1,0 +1,173 @@
+{
+  "uid": "fictional-match",
+  "title": "Synthetic Match Monitor",
+  "schemaVersion": 39,
+  "version": 1,
+  "timezone": "browser",
+  "refresh": "5s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "simulation_id",
+        "label": "Fictional match",
+        "type": "query",
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "football-rest"
+        },
+        "refresh": 1,
+        "query": {
+          "refId": "variable",
+          "queryType": "infinity",
+          "infinityQuery": {
+            "refId": "A",
+            "type": "json",
+            "source": "url",
+            "format": "table",
+            "parser": "backend",
+            "url": "http://api:8000/api/metadata",
+            "url_options": {
+              "method": "GET"
+            },
+            "root_selector": "",
+            "columns": [
+              {
+                "selector": "simulation_id",
+                "text": "simulation id",
+                "type": "string"
+              }
+            ],
+            "filters": []
+          }
+        },
+        "options": [],
+        "current": {}
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Fictional match · score and clock",
+      "type": "table",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/simulations?simulation_id=${simulation_id}",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "simulation_id",
+              "text": "simulation id",
+              "type": "string"
+            },
+            {
+              "selector": "home_team_id",
+              "text": "home team id",
+              "type": "number"
+            },
+            {
+              "selector": "home_score",
+              "text": "home score",
+              "type": "number"
+            },
+            {
+              "selector": "away_score",
+              "text": "away score",
+              "type": "number"
+            },
+            {
+              "selector": "away_team_id",
+              "text": "away team id",
+              "type": "number"
+            },
+            {
+              "selector": "minute",
+              "text": "minute",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Match totals · processed Kafka events",
+      "type": "table",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/simulations?simulation_id=${simulation_id}",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "events",
+              "text": "events",
+              "type": "number"
+            },
+            {
+              "selector": "shots",
+              "text": "shots",
+              "type": "number"
+            },
+            {
+              "selector": "pass_attempts",
+              "text": "pass attempts",
+              "type": "number"
+            },
+            {
+              "selector": "completed_passes",
+              "text": "completed passes",
+              "type": "number"
+            },
+            {
+              "selector": "fouls",
+              "text": "fouls",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+.git
+.env
+.idea
+data
+fixtures/statsbomb-quick.zip
+fixtures/*.part
+fixtures/football_data_co_uk
+docs/reference
+**/__pycache__

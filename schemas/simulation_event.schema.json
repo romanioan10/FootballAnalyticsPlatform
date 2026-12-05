@@ -1,0 +1,231 @@
+{
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "pass"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "completed",
+              "incomplete"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "shot"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "goal",
+              "miss"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "foul"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "committed"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "competition": {
+      "const": "la_liga",
+      "title": "Competition",
+      "type": "string"
+    },
+    "season": {
+      "const": "2015_2016",
+      "title": "Season",
+      "type": "string"
+    },
+    "simulation_id": {
+      "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+      "title": "Simulation Id",
+      "type": "string"
+    },
+    "sequence_no": {
+      "maximum": 1800,
+      "minimum": 1,
+      "title": "Sequence No",
+      "type": "integer"
+    },
+    "event_id": {
+      "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+      "title": "Event Id",
+      "type": "string"
+    },
+    "match_clock_minute": {
+      "maximum": 90,
+      "minimum": 0,
+      "title": "Match Clock Minute",
+      "type": "integer"
+    },
+    "home_team_id": {
+      "enum": [
+        207,
+        208,
+        209,
+        210,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222,
+        223,
+        322,
+        360,
+        1041,
+        1049
+      ],
+      "title": "Home Team Id",
+      "type": "integer"
+    },
+    "away_team_id": {
+      "enum": [
+        207,
+        208,
+        209,
+        210,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222,
+        223,
+        322,
+        360,
+        1041,
+        1049
+      ],
+      "title": "Away Team Id",
+      "type": "integer"
+    },
+    "team_id": {
+      "enum": [
+        207,
+        208,
+        209,
+        210,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222,
+        223,
+        322,
+        360,
+        1041,
+        1049
+      ],
+      "title": "Team Id",
+      "type": "integer"
+    },
+    "player_id": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Player Id"
+    },
+    "outcome": {
+      "title": "Outcome",
+      "type": "string"
+    },
+    "event_type": {
+      "enum": [
+        "pass",
+        "shot",
+        "foul"
+      ],
+      "title": "Event Type",
+      "type": "string"
+    },
+    "event_timestamp": {
+      "title": "Event Timestamp",
+      "type": "string"
+    },
+    "calibration_source": {
+      "minLength": 1,
+      "title": "Calibration Source",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "competition",
+    "season",
+    "simulation_id",
+    "sequence_no",
+    "event_id",
+    "match_clock_minute",
+    "home_team_id",
+    "away_team_id",
+    "team_id",
+    "outcome",
+    "event_type",
+    "event_timestamp",
+    "calibration_source"
+  ],
+  "title": "Event",
+  "type": "object"
+}
