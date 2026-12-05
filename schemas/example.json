@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "competition": "la_liga",
+  "season": "2015_2016",
+  "simulation_id": "classroom",
+  "sequence_no": 1,
+  "event_id": "2ff88ff6-a2ec-5d9a-a2e4-39673a4c238b",
+  "match_clock_minute": 0,
+  "home_team_id": 322,
+  "away_team_id": 220,
+  "team_id": 322,
+  "player_id": null,
+  "outcome": "completed",
+  "event_type": "pass",
+  "event_timestamp": "2000-01-01T00:00:08+00:00",
+  "calibration_source": "uncalibrated demo fallback"
+}

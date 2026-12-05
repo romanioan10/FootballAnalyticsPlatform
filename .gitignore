@@ -1,0 +1,10 @@
+.env
+.idea/
+__pycache__/
+.pytest_cache/
+.venv/
+data/*
+!data/.gitkeep
+fixtures/statsbomb-quick.zip
+fixtures/*.part
+fixtures/football_data_co_uk/

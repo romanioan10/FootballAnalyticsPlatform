@@ -1,0 +1,29 @@
+# Data contracts
+
+## Synthetic v1
+
+The canonical Python model is football.contracts.Event. The portable field constraints and one complete wire message are in [the JSON Schema](../schemas/simulation_event.schema.json) and [the example](../schemas/example.json). The runtime also checks participant equality, timezone awareness and the event ID derivation.
+
+Topic football.synthetic.events.v1 carries UTF-8 JSON keyed by simulation_id. Each simulation has two distinct StatsBomb 11/27 team IDs, an acting participant and an optional positive player ID. The generator leaves player attribution null. Identifiers accept letters, digits, hyphens and underscores up to 64 characters. Sequence starts at 1. Match time is an integer minute from 0 to 90. The timestamp is a reproducible fictional UTC clock anchored to 2000-01-01. Kafka records actual publication time independently.
+
+A pass has outcome completed or incomplete, a shot has goal or miss, and a foul has committed. An unknown field, outcome, team, timestamp, schema version or Kafka key mismatch routes the message to simulation_quarantine. A replay uses identical simulation ID, seed, calibration and generator version. Event ID is UUIDv5 in the URL namespace over football/v1/{simulation_id}/{sequence_no}. A new simulation gets a new ID.
+
+## Mongo and recovery
+
+| Collection | Key and payload |
+|---|---|
+| historical_overview | Singleton _id 11/27. Active generation, metadata/event/CSV counts, reconciliation and source audit. |
+| historical_teams | Unique generation and team_id. Fixture results, sample-event metrics, source and UTC processing time. |
+| historical_players | Unique generation, player_id and team_id. Player counts within the event sample. |
+| simulation_fixtures | _id simulation_id. Immutable home and away IDs. |
+| simulation_events | Unique (simulation_id,event_id) and (simulation_id,sequence_no). Validated v1 payload, first write wins. |
+| simulation_summaries | _id simulation_id. Latest minute, participants, score and match totals. |
+| simulation_quarantine | _id partition/offset within the single topic. Reason, truncated payload and batch ID. |
+
+A batch publishes its historical generation after preparing both indexed views. Identical input hashes reuse the same keys. Previous input generations stay available for inspection. Curated Parquet is refreshed in place; rerun the batch after an interrupted write. Run a single batch writer. Team ties in REST results use team_id for stable display.
+
+Each stream micro-batch validates in offset order. Exact retries are accepted, conflicting payloads are quarantined. For every affected simulation the driver reads unique Mongo events, Spark recalculates totals, overwrites that simulation's Parquet directory and publishes a replacement summary. An interruption can temporarily leave an incomplete archive or lagging summary. Spark reprocesses the uncommitted offsets against persisted events and reconstructs both. One active worker owns the checkpoint. The three stores are eventually consistent.
+
+## REST
+
+Lists return JSON arrays, including empty arrays. An absent historical overview returns null. Unknown individual teams and simulations return HTTP 404. /api/metadata supplies simulation selector rows. Team and player limits are capped at 500. Player order accepts shots or pass_attempts and a team_id filter. Synthetic event pages use after (exclusive sequence cursor) and limit. /health checks process liveness, /ready pings Mongo and /docs lists typed responses.
