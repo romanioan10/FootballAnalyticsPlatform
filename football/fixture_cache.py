@@ -1,14 +1,9 @@
 """Prepare this user's private offline cache from pinned public source revisions."""
 import hashlib
 import json
-import time
 import zipfile
-from urllib.request import urlopen
 
-from .ingest import FIX, atomic
-
-STATS = "https://raw.githubusercontent.com/hudl/open-data/4b73468fc5b0f1950f9f66fada70ad3a4f9327cb/data/"
-RESULTS = "https://raw.githubusercontent.com/rsibi/epl-prediction-2017/21a473fbe8c70b82c19e7ea287a5a9eb2387c56c/Data/Spain/SP1_15.csv"
+from .ingest import BASE as STATS, MIRROR as RESULTS, FIX, atomic, download
 
 
 def checked(content, digest):
@@ -16,18 +11,10 @@ def checked(content, digest):
 
 
 def fetch(url, digest):
-    for attempt in range(3):
-        try:
-            time.sleep(.25)
-            with urlopen(url, timeout=30) as response:
-                data = response.read()
-            if not checked(data, digest):
-                raise ValueError(f"Unexpected checksum at {url}")
-            return data
-        except (ValueError, OSError):
-            if attempt == 2:
-                raise
-            time.sleep(2 ** attempt)
+    def verify(data):
+        if not checked(data, digest):
+            raise ValueError(f"Unexpected checksum at {url}")
+    return download(url, verify)
 
 
 def prepare():

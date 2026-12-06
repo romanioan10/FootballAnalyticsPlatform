@@ -32,7 +32,7 @@ def read_results(raw):
         day = datetime.strptime(row["Date"], fmt)
         home, away = row["HomeTeam"], row["AwayTeam"]
         hg, ag = int(row["FTHG"]), int(row["FTAG"])
-        if not home or not away or min(hg, ag) < 0 or not "2015-08" <= day.date().isoformat() < "2016-06":
+        if not home or not away or home == away or min(hg, ag) < 0 or not "2015-08" <= day.date().isoformat() < "2016-06":
             raise ValueError("Invalid 2015/16 result")
         rows.append((day.date().isoformat(), home, away, hg, ag))
     if not rows:
@@ -87,6 +87,7 @@ def reconcile(matches, rows):
         yield dict(match_id=m["match_id"], date=m["match_date"], home=home, away=away,
                    home_id=m["home_team"]["home_team_id"], away_id=m["away_team"]["away_team_id"],
                    hg=score[0], ag=score[1], join_status=status,
+                   unmapped_teams=[name for name in (home, away) if name not in ALIASES],
                    csv_hg=candidates[0][0] if len(candidates) == 1 else None,
                    csv_ag=candidates[0][1] if len(candidates) == 1 else None)
 

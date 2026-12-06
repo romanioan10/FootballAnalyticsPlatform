@@ -96,6 +96,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/smoke_test.ps1
 
 Starting services resumes the existing data. To watch another match after resuming, run the **producer** command below with an unused ID. Rerun setup after changes to code or image dependencies.
 
+For a paced 90-second run after setup and batch, use `./scripts/live_demo.ps1 -Seconds 90 -EventsPerSecond 1` in PowerShell. It creates a fresh simulation ID, publishes to Kafka, and waits for the event count in the Spark-backed API summary. See [Roman's verification commands and rehearsal results](docs/team/roman.md).
+
 ## Run individual stages
 
 Use this route to present one layer at a time or isolate a failing stage. After step 2 above, run rows 1–3 for historical dashboards. Continue with rows 4–5 to show a live simulation. These Docker commands work in either shell.
