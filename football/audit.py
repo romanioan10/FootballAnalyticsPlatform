@@ -36,7 +36,7 @@ def audit():
                 raise ValueError(f"Repeated event {eid}")
             seen.add(eid)
             counts[kind] += 1
-            if (kind, outcome) == ("Pass", "Complete"):
+            if kind == "Pass" and outcome is None:
                 counts["completed_passes"] += 1
     sample = next(m for m in fixtures if m["match_id"] in selection["selected"])
     team = sample["home_id"]

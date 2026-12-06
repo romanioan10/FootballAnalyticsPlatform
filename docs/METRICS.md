@@ -3,10 +3,10 @@
 | Metric | Unit and derivation |
 |---|---|
 | Matches played, W/D/L | Fixture counts per team over complete StatsBomb season metadata. Each fixture contributes one row per participant. Compare official full-time goals from that participant's perspective. |
-| Goals for/against, points | Sum official fixture scores. Award 3 per win, 1 per draw, 0 per loss. Points ordering is suitable for comparisons; competition-specific tiebreakers remain D4 work. |
+| Goals for/against, goal difference, points | Sum full-time StatsBomb fixture scores, cross-checked against the Football-Data CSV. Goal difference is goals for minus goals against. Award 3 per win, 1 per draw and 0 per loss. Competition-specific tiebreakers remain D4 work. |
 | Join coverage | Exactly one SP1 result agrees on date, mapped home team, mapped away team and final score. Missing, ambiguous and score_conflict records appear in the validation report. |
 | Event matches | Distinct processed match IDs for that team. Quick-mode rate denominators cover these fixtures only. Zero indicates the team has no observed event sample. |
-| Shots | Count StatsBomb Shot records. Own goals and official fixture totals use distinct source semantics. |
+| Shots | Count StatsBomb Shot records. Season goals use official fixture scores, which include own goals. Calibration counts goals attributed to Shot events. |
 | Pass attempts / completions | Count Pass events. The StatsBomb specification defines a missing pass.outcome as completed. A missing pass object is a data error. |
 | Pass completion percentage | 100 × completed / attempted. Null for zero attempts or unobserved teams. Event counts are null for unobserved teams and may be zero for observed teams. |
 | Player comparisons | Pass and shot totals for each player/team across covered match events. Events without player attribution remain in team totals. |

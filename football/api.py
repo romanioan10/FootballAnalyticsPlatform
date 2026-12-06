@@ -1,6 +1,6 @@
 from typing import Annotated, Literal
 from fastapi import FastAPI, HTTPException, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, computed_field
 from pymongo.errors import PyMongoError
 from .contracts import Event
 from .store import db
@@ -27,11 +27,16 @@ class Team(BaseModel):
     source: str
     processed_at: str
 
+    @computed_field
+    @property
+    def goal_difference(self) -> int:
+        return self.goals_for - self.goals_against
+
 
 class Player(BaseModel):
     player_id: int
     team_id: int
-    name: str
+    name: str | None
     shots: int
     pass_attempts: int
     completed_passes: int
@@ -107,7 +112,7 @@ def team(team_id: int) -> Team:
 
 
 @app.get("/api/historical/players")
-def players(team_id: int | None = None, sort: Literal["pass_attempts", "shots"] = "pass_attempts",
+def players(team_id: int | None = None, sort: Literal["pass_attempts", "completed_passes", "shots"] = "pass_attempts",
             limit: Limit = 50) -> list[Player]:
     criteria = {"generation": snapshot().get("generation")}
     if team_id is not None:

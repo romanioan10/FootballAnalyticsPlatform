@@ -102,7 +102,14 @@ def event_row(event, match_id, participants):
     player = event.get("player") or {}
     outcome = None
     if kind == "Pass":
-        outcome = event["pass"].get("outcome", {}).get("name", "Complete")
+        payload = event.get("pass")
+        if not isinstance(payload, dict):
+            raise ValueError(f"Missing pass object for event {event['id']} in {match_id}")
+        details = payload.get("outcome")
+        if details is not None:
+            if not isinstance(details, dict) or not details.get("name"):
+                raise ValueError(f"Invalid pass outcome for event {event['id']} in {match_id}")
+            outcome = details["name"]
     elif kind == "Shot":
         outcome = event["shot"]["outcome"]["name"]
     return (event["id"], match_id, event["minute"], team, player.get("id"),
