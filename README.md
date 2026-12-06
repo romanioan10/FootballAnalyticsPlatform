@@ -4,43 +4,121 @@ Team 1 – Stucanii · Deliverable 3, weeks 11–12. Historical La Liga results 
 
 **Evidence from this workspace.** The source audit reconciled 380 of 380 fixture scores and inspected 9,687 events. Docker Compose configuration passed. Container builds and live integration still require a Docker Desktop rehearsal. See [D3 progress and test evidence](docs/D3_PROGRESS.md).
 
-## Windows quick start
+## First run on Windows
 
-Use PowerShell in this directory with Docker Desktop running Linux containers through WSL2. A planning estimate is 4 CPU cores, 6–8 GB available to Docker and 8 GB free disk for images and the quick lake. These are starting estimates. First build needs internet for images, Python packages, Java, Maven artifacts and the Grafana plugin. The offline option covers football data after setup prepares the source cache.
+Run the steps below from the folder containing `docker-compose.yml`. If your prompt says **MINGW64**, use the **Git Bash** commands. If it starts with **PS**, use the **PowerShell** commands. Both use the same Docker stack. Choose one shell and run one step at a time.
+
+### 1. Check Docker Desktop
+
+Start Docker Desktop with the Linux container engine. Run these commands in either shell:
+
+```sh
+docker version
+docker compose version
+```
+
+The first command checks the connection to the engine. Continue when you see both **Client** and **Server**, with Linux under Server. The second prints the Compose version. Your machine needs internet on first setup for images, Python packages, Java, Maven dependencies, the Grafana plugin and the private source cache. Allow roughly 4 CPU cores, 6–8 GB of Docker memory and 8 GB of disk as an initial planning estimate.
+
+### 2. Build the images and test the setup
+
+**Git Bash**
+
+```bash
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/setup.ps1
+```
+
+**PowerShell**
 
 ```powershell
 .\scripts\setup.ps1
-.\scripts\demo.ps1 -Offline -SimulationId classroom-01
-.\scripts\smoke_test.ps1 -SimulationId classroom-01 -Count 90 -Replay
-.\scripts\stop.ps1
 ```
 
-Setup creates a local .env from .env.example, builds the images, verifies the private source cache and runs pytest. Demo prepares the historical data, runs Spark batch, starts the services, publishes 90 seed-7 events, then polls the REST summary. Replay restarts the stream worker and publishes the same prefix plus one event. Expected unique count after replay is 91. Use a fresh simulation ID for each new match. Use the same calibration file for controlled replay.
+Setup creates `.env` if needed, validates Compose, builds the application, Spark and Grafana images, verifies the nine private source files and runs pytest inside the application image. Wait for the pytest **passed** summary before continuing. If a build, download or test fails, fix the first reported error and rerun setup. In the Git Bash command, `-File` passes the script to Windows PowerShell, `-NoProfile` skips personal startup settings and `-ExecutionPolicy Bypass` applies only to that process. The same launcher works from PowerShell if its script policy blocks direct invocation.
 
-Open [API docs](http://localhost:8000/docs), [historical dashboard](http://localhost:3000/d/liga-history) and [simulation dashboard](http://localhost:3000/d/fictional-match). Reload the simulation dashboard after its first processed batch to populate the selector. Anonymous Grafana viewing and the unauthenticated API are for local classroom use. Published ports bind to loopback.
+### 3. Load the data and start a match
 
-## Manual commands and operating modes
+**Git Bash**
+
+```bash
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/demo.ps1 -Offline -SimulationId first-demo
+```
+
+**PowerShell**
 
 ```powershell
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
-docker compose --profile jobs config --quiet
-docker compose build api batch grafana
-docker compose run --rm jobs python -m football.fixture_cache
-docker compose run --rm jobs python -m pytest -q
-docker compose run --rm jobs python -m football.ingest --limit 3
-docker compose run --rm jobs python -m football.audit
-docker compose run --rm batch
-docker compose up -d api grafana
-Invoke-RestMethod http://localhost:8000/api/historical/overview
-Invoke-RestMethod http://localhost:8000/api/historical/teams/220
-docker compose up -d stream
-docker compose run --rm producer --simulation-id classroom-02 --seed 7 --max-events 90 --interval 0.6
-docker compose logs --tail 30 stream
+.\scripts\demo.ps1 -Offline -SimulationId first-demo
+```
+
+Use a fresh simulation ID if you have already used `first-demo`. Substitute that ID throughout the remaining steps. Leave this terminal running while you open the dashboards. The script runs these stages in order:
+
+| Stage | What the command does | What to look for |
+|---|---|---|
+| Ingestion | Reads the verified local cache. `-Offline` applies to football source downloads. | The selection lists three match IDs. The manifest in `data/manifest.json` identifies the sources. |
+| Batch | Spark processes season fixtures and the three event files, writes Parquet and publishes historical views to MongoDB. | Wait for the batch job to finish. Its source comparison is in `data/validation.json`. |
+| Services | Starts MongoDB, Kafka, topic initialization, FastAPI, Grafana and the stream worker. | When the terminal prints **Open Synthetic Match Monitor**, go to step 4 immediately. |
+| Producer and smoke test | Sends 90 fictional events with seed 7 at 0.6-second intervals. The smoke test waits for Spark, queries each Grafana panel and compares the REST totals with the events. | On success the terminal prints the simulation summary with `"events": 90`. A thrown error identifies the failed check. |
+
+### 4. Open Grafana while events are arriving
+
+| Open in your browser | What to do |
+|---|---|
+| [Historical La Liga 2015/16](http://localhost:3000/d/liga-history) | Find Real Madrid. Expect 38 matches and 90 points. The player charts cover only the three processed fixtures. |
+| [Synthetic Match Monitor](http://localhost:3000/d/fictional-match) | After the first Spark batch, reload the page and select `first-demo` from the fictional match selector. Watch the event count on successive 5-second refreshes. If you open it after publication finishes, the final count stays at 90. |
+| [Simulation JSON](http://localhost:8000/api/simulations/first-demo) | Compare the score and event count with Grafana. Use your chosen ID in the URL. |
+| [API docs](http://localhost:8000/docs) | Expand a historical endpoint and choose **Try it out → Execute** to inspect the data behind the dashboard. |
+
+Grafana allows anonymous viewing. The URLs above use the default ports from `.env.example`. If a page stays empty, run `docker compose ps -a` in a second terminal to inspect service state. The one-time `topic` service can exit successfully. Use `docker compose logs --tail 50 stream api grafana` to see recent processing, API and dashboard errors.
+
+### 5. Test recovery and duplicate handling (optional)
+
+After step 3 prints the 90-event summary, leave the services running and run **one** of these commands with the same ID:
+
+**Git Bash**
+
+```bash
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/smoke_test.ps1 -SimulationId first-demo -Count 90 -Replay
+```
+
+**PowerShell**
+
+```powershell
+.\scripts\smoke_test.ps1 -SimulationId first-demo -Count 90 -Replay
+```
+
+`-Count 90` is the expected **starting** count. `-Replay` restarts the stream worker and sends the original 90 events plus one new event. Success is a final summary with **91 unique events** and matching score, shot, pass and foul totals. Keep the same seed and calibration. After a successful replay, use `-Count 91` **without** `-Replay` to inspect that result again.
+
+### 6. Stop now or resume later
+
+| Action | Git Bash | PowerShell |
+|---|---|---|
+| Stop services after the demo. Data and checkpoints persist. | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/stop.ps1` | `.\scripts\stop.ps1` |
+| Reopen existing dashboards another day. Start Docker Desktop first, run this command, then open the step 4 links. | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/start.ps1` | `.\scripts\start.ps1` |
+
+Starting services resumes the existing data. To watch another match after resuming, run the **producer** command below with an unused ID. Rerun setup after changes to code or image dependencies.
+
+## Run individual stages
+
+Use this route to present one layer at a time or isolate a failing stage. After step 2 above, run rows 1–3 for historical dashboards. Continue with rows 4–5 to show a live simulation. These Docker commands work in either shell.
+
+| Order | Command | Purpose and checkpoint |
+|---|---|---|
+| 1 | `docker compose run --rm jobs python -m football.ingest --offline --limit 3` | Select three cached event/lineup pairs and preserve the season metadata and CSV. Check `data/selection.json`. |
+| 2 | `docker compose run --rm jobs python -m football.audit` | Validate joins and count the original events before running Spark. The checked snapshot gives 380 matched fixtures and 9,687 events. |
+| 3a | `docker compose run --rm batch` | Start MongoDB as a dependency, run the historical Spark job and write views and generator calibration. Wait for the job to exit successfully. |
+| 3b | `docker compose up -d api grafana` | Start the historical serving stack in the background. Open the [team 220 response](http://localhost:8000/api/historical/teams/220) and the historical dashboard. |
+| 4 | `docker compose up -d stream` | Start the Kafka broker, initialize the topic and launch the Spark stream worker. Open the synthetic dashboard in a browser. |
+| 5 | `docker compose run --rm producer --simulation-id second-demo --seed 7 --max-events 90 --interval 0.6` | Publish a separate fictional match. The seed fixes the event sequence, the limit caps publication and the interval is in seconds. Reload Grafana and select `second-demo`. |
+| 6 | `docker compose logs --tail 30 stream` | Inspect recent micro-batch messages for the simulation ID and updated event counts. Run the step 5 smoke command with this ID to check replay, then use step 6 above to stop. |
+
+`run --rm` starts a temporary job container and removes it when it finishes. Its writes to mounted storage persist. `up -d` leaves services running in the background.
+
+**To inspect transport and storage directly**, use these optional commands in PowerShell after publishing events:
+
+```powershell
+# Print Kafka's end offset for each partition. This includes earlier simulations and replays.
 docker compose exec kafka /opt/kafka/bin/kafka-get-offsets.sh --bootstrap-server kafka:9092 --topic football.synthetic.events.v1
+# Read the persisted per-match summaries from the football database.
 docker compose exec mongo mongosh football --quiet --eval 'db.simulation_summaries.find().toArray()'
-.\scripts\smoke_test.ps1 -SimulationId classroom-02 -Count 90 -Replay
-docker compose stop
-.\scripts\start.ps1
 ```
 
 The verified run uses the CSV. If you have an entitled football-data.org account, set FOOTBALL_DATA_API_KEY in the local .env. Ingestion also attempts the finished 2015/16 PD match endpoint, preserves its JSON and reports exact API join coverage when accessible. The authenticated request has not been run here. Ingestion tries the Football-Data publisher first. Cached original files and the private source snapshot permit repeat runs. Use `--offline` to skip HTTP and `--full` only for an intentional full-season download. Quick mode loads complete fixture metadata and three detailed event/lineup pairs. Full event coverage and disk usage have not been tested. Run one ingestion/batch writer at a time. Stop the stream while running batch on a memory-constrained laptop.
