@@ -98,14 +98,17 @@ def validate_speed(interval, duration):
 
 def publish(producer, events, interval, duration=None):
     validate_speed(interval, duration)
-    deadline = None if duration is None else time.monotonic() + duration
+    next_send = time.monotonic()
+    deadline = None if duration is None else next_send + duration
     count = 0
     for event in events:
         if count:
-            delay = interval if deadline is None else min(interval, max(0, deadline - time.monotonic()))
-            time.sleep(delay)
+            wake_at = next_send if deadline is None else min(next_send, deadline)
+            time.sleep(max(0, wake_at - time.monotonic()))
         if deadline is not None and time.monotonic() >= deadline:
             break
+        # Pace from the actual send so slow acknowledgments never cause catch-up bursts.
+        next_send = time.monotonic() + interval
         producer.send(TOPIC, key=event.simulation_id.encode(),
                       value=event.model_dump_json().encode()).get(timeout=120)
         count += 1

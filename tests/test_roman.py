@@ -139,6 +139,22 @@ class ProducerTests(unittest.TestCase):
         with self.assertRaises(TimeoutError):
             publish(producer, generate("demo", 3, 10, DEFAULT), 0)
 
+    def test_rate_includes_acknowledgment_latency(self):
+        now = [0.0]
+        sent = []
+        def advance(seconds):
+            now[0] += seconds
+        producer = Mock()
+        def acknowledge(timeout):
+            sent.append(now[0])
+            advance(0.25)
+        producer.send.return_value.get.side_effect = acknowledge
+        with patch("football.producer.time.monotonic", side_effect=lambda: now[0]), patch(
+                "football.producer.time.sleep", side_effect=advance):
+            count = publish(producer, generate("paced", 7, 5, DEFAULT), 1, duration=3)
+        self.assertEqual(count, 3)
+        self.assertEqual(sent, [0, 1, 2])
+
     def test_invalid_configuration(self):
         for sid, count, params in [("bad!", 1, {}), ("x", 0, {}), ("x", 1801, {}),
                                    ("x", 2, {"teams": [220, 220]}), ("x", 2, {"completion": 2}),

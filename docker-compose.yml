@@ -47,11 +47,13 @@ services:
     entrypoint: ["/bin/bash", "-ec"]
     command:
       - |
+        set -o pipefail
         topics=/opt/kafka/bin/kafka-topics.sh
         name=football.synthetic.events.v1
         for attempt in {1..12}; do
           if "$$topics" --bootstrap-server kafka:9092 --create --if-not-exists --topic "$$name" --partitions 1 --replication-factor 1 &&
-             "$$topics" --bootstrap-server kafka:9092 --describe --topic "$$name" | grep -Eq 'Leader: [0-9]+[[:space:]]'; then
+             "$$topics" --bootstrap-server kafka:9092 --describe --topic "$$name" |
+             awk '/Partition:[[:space:]]/ { partitions++; if ($$0 !~ /Leader:[[:space:]]+[0-9]+[[:space:]]/) missing++ } END { exit !(partitions && !missing) }'; then
             exit 0
           fi
           sleep 2

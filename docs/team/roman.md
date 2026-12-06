@@ -62,3 +62,11 @@ docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-s
 | `docker version` | Docker engine pipe denied access. A separate TCP connection attempt to the configured host Kafka listener also timed out. Live topic state, broker acknowledgments and Spark offsets remain unverified in this checkout. |
 | `python -m pytest -q` | The available Python 3.12 runtime lacked pytest and the API test dependencies. The two unittest suites above ran with Pydantic 2.14.1. Setup runs the full suite with the pinned dependencies inside Docker. |
 A separate PowerShell check ran live_demo.ps1 with Compose and HTTP test doubles. At 60 seconds and two events per second the script passed 120 events and a 0.5-second interval to the producer, accepted the matching summary and rejected a second run with the existing ID before publication.
+
+### Branch verification on 6 December 2026
+
+With `DATA_DIR` pointing to an empty temporary directory, I ran the offline three-match command above, reran ingestion online and ran the audit. All nine manifest byte lengths and SHA-256 digests matched the files on disk. The audit matched all 380 CSV results and counted 9,687 events. The publisher request exhausted its retries with Windows socket error 10013, so the CSV used in this run came from the pinned mirror. No optional API token was configured.
+
+The topic initializer now checks every reported partition for a leader and retries if the describe command fails. Running its readiness predicate against a healthy partition, a mixed healthy/leaderless topic and a header alone returned exit codes 0, 1 and 1 respectively. The producer now measures its interval between send starts, including acknowledgment time. A slow acknowledgment delays the next event without causing a burst.
+
+The two unittest commands above passed 8 baseline and 10 Roman tests. The new pacing test uses a simulated 250 ms acknowledgment delay and checks three sends at seconds 0, 1 and 2 before a three-second deadline. Using the existing batch calibration, all 90 rehearsal messages round-tripped through the shared event validator. Compose configuration passed. The Docker engine denied access and local Python lacked pytest, so live Kafka-to-Spark delivery and the full pytest suite remain unverified in this run.
