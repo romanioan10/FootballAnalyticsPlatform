@@ -6,7 +6,24 @@ Historical batch validates the sample team's Spark totals against the independen
 
 The branch starts at main commit `9fdca96`. The pinned inputs include 380 fixtures and detail for matches `3825739`, `3825848` and `3825895`. Offline ingestion and source audit completed in 1.24 seconds on the local Windows interpreter. The audit counted 9,687 events, 76 shots, 2,984 pass attempts and 2,265 completions. All 380 fixture results matched the complementary CSV. Match `3825739` was Real Madrid 5–1 Sporting Gijón in both sources. Real Madrid (`220`) had 38 matches, 28 wins, 6 draws, 4 losses and 90 points.
 
-`python -m unittest discover -s tests -p test_baseline.py -v` passed all nine tests with the fixture cache and a workspace temporary directory. Python compilation and `docker compose --profile jobs config --quiet` passed. The Docker engine denied access to the named pipe when launching batch. Spark and API pytest tests, Parquet output sizes and MongoDB rerun evidence are pending.
+`python -m unittest discover -s tests -p test_baseline.py -v` passed all nine tests with the fixture cache and a workspace temporary directory. Python compilation and `docker compose --profile jobs config --quiet` passed. The initial Docker attempt was blocked by named-pipe permissions; the Docker verification below subsequently completed with elevated Docker access.
+
+## Docker verification completed 2026-12-07
+
+Verified on `feature/d3-gabi` from `4bf15d3` using Docker Desktop 4.55.0 / Engine 29.1.3, Python 3.11.13, Spark 3.5.7, Java 17 and MongoDB 7.0.16. Both images built successfully and Compose configuration validation passed. The container baseline/API suite passed all 12 tests in 8.04 seconds, with one Starlette/AnyIO deprecation warning. Offline ingestion selected the pinned matches `3825739`, `3825848` and `3825895`. The Spark metrics/Parquet rerun test passed in 48.24 seconds.
+
+Both full batch runs passed the independent source-count checks and typed Parquet read-back. Batch processing took 60.300 and 50.350 seconds respectively (excluding container startup).
+
+| Parquet table | Rows on each run | Spark partitions | Files | Bytes on each run |
+| --- | ---: | ---: | ---: | ---: |
+| matches | 380 | 1 | 1 | 8,263 |
+| events | 9,687 | 1 | 1 | 382,225 |
+
+Both runs published generation `edb994404892bf71e0d4534c1c94c4f87717ccb85a5afd5320b19e5d61afa89a`. The active MongoDB generation retained exactly 20 team views and 84 player views after the rerun.
+
+The live API readiness check passed. Historical overview returned 380 fixtures, three selected matches, 9,687 events, 76 shots, 2,984 pass attempts and 2,265 completions. Real Madrid returned 38 matches, 28 wins, six draws, four losses, 90 points, 110 goals for, 34 against and goal difference 76; its one observed event match supplied 17 shots, 786 pass attempts and 701 completions. All 14 teams with zero event matches returned null shots, pass attempts, completed passes and pass completion percentage. Team ordering matched points descending / team ID ascending. Completed-pass player ranking matched MongoDB for all 84 players, and filtering to team 220 returned its 14 players.
+
+Local evidence is retained under ignored `data/`: `docker_batch_first.log`, `docker_batch_second.log`, `docker_batch_first.json`, `docker_batch_second.json`, `docker_api_verification.json`, and the assertion helper `verify_historical.py`. The generated `batch_report.json` describes the second run. MongoDB and the API were left running for inspection at `http://localhost:8000`. Nothing was pushed.
 
 ## Rehearse on Docker Desktop
 
