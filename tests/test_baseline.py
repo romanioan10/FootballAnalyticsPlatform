@@ -8,7 +8,7 @@ from unittest.mock import patch
 from pydantic import ValidationError
 from football import audit, ingest
 from football.contracts import Event
-from football.history import api_results, read_results, reconcile
+from football.history import api_results, event_row, read_results, reconcile
 from football.ledger import accept
 from football.producer import DEFAULT, generate
 
@@ -27,8 +27,23 @@ class SourceChecks(unittest.TestCase):
                 result = audit.audit()
                 self.assertEqual(result["joins"], {"matched": 380})
                 self.assertEqual((result["sample_team"]["matches_played"], result["sample_team"]["points"]), (38, 90))
+                self.assertEqual(tuple(result["sample_team"][key] for key in ("team_id", "wins", "draws", "losses")),
+                                 (220, 28, 6, 4))
+                self.assertEqual(tuple(result["sample"][key] for key in ("match_id", "hg", "ag", "csv_hg", "csv_ag")),
+                                 (3825739, 5, 1, 5, 1))
                 self.assertEqual((result["events"], result["passes"], result["completed_passes"],
                                   result["shots"]), (9687, 2984, 2265, 76))
+
+    def test_statsbomb_pass_outcomes(self):
+        event = {"id": "pass-1", "minute": 5, "team": {"id": 220}, "type": {"name": "Pass"}}
+        for payload in ({}, {"outcome": None}):
+            self.assertIsNone(event_row(event | {"pass": payload}, 3825739, {220})[-1])
+        failed = event | {"pass": {"outcome": {"name": "Incomplete"}}}
+        self.assertEqual(event_row(failed, 3825739, {220})[-1], "Incomplete")
+        with self.assertRaisesRegex(ValueError, "Missing pass object"):
+            event_row(event, 3825739, {220})
+        with self.assertRaisesRegex(ValueError, "Invalid pass outcome"):
+            event_row(event | {"pass": {"outcome": {}}}, 3825739, {220})
 
     def test_csv_errors(self):
         for raw in [b"<html>Error</html>", b"Div,Date,HomeTeam,AwayTeam,FTHG,FTAG\nSP1,bad,A,B,1,1"]:
