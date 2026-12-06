@@ -26,6 +26,8 @@ def read_results(raw):
     for row in reader:
         if not any(row.values()):
             continue
+        if any(not row.get(field) for field in fields):
+            raise ValueError(f"Incomplete results CSV at line {reader.line_num}")
         if row["Div"] != "SP1":
             raise ValueError("Unexpected division")
         fmt = "%d/%m/%Y" if len(row["Date"].split("/")[-1]) == 4 else "%d/%m/%y"

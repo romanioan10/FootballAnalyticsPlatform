@@ -13,7 +13,7 @@ python -m football.audit
 python -m football.ingest --limit-matches 3
 ```
 
-The first command verifies the nine private files or downloads missing fixtures. Offline ingestion performs no HTTP. The online rehearsal retried the publisher after one and two seconds and received a socket permission error. It ingested the pinned SP1_15.csv mirror, SHA-256 `67723ba734cb77f5ade1c169e80ab1bface9a7e0e1765b621bbd95a15de6bc3a`. Direct publisher equivalence remains unverified. When the publisher is accessible and the verified mirror is installed, inspect `selection.json` → `csv_comparison` for differing normalized result rows. The publisher lists Primera División for 2015/16. [Football-Data archive](https://www.football-data.co.uk/spainm.php)
+The first command verifies the nine private files or downloads missing fixtures. During first setup it stages each verified StatsBomb member by SHA-256. If setup is interrupted, the next run reuses completed members and publishes the ZIP once all eight are ready. Offline ingestion performs no HTTP. The online rehearsal retried the publisher after one and two seconds and received a socket permission error. It ingested the pinned SP1_15.csv mirror, SHA-256 `67723ba734cb77f5ade1c169e80ab1bface9a7e0e1765b621bbd95a15de6bc3a`. Direct publisher equivalence remains unverified. When the publisher is accessible and the verified mirror is installed, inspect `selection.json` → `csv_comparison` for differing normalized result rows. The publisher lists Primera División for 2015/16. [Football-Data archive](https://www.football-data.co.uk/spainm.php)
 
 The workspace had no football-data.org token. With `FOOTBALL_DATA_API_KEY` in the Compose environment, online ingestion requests finished PD matches for season 2015 and records the result in `selection.json` under `api_status`. An accessible response is saved as raw JSON and reconciled independently. The batch reads the CSV via the selected path in both cases.
 
@@ -37,7 +37,7 @@ docker compose run --rm batch
 .\scripts\live_demo.ps1 -Seconds 90 -EventsPerSecond 1
 ```
 
-The script picks a fresh simulation ID and waits for the Spark-backed REST summary to reach the acknowledged count. Choose 60–120 seconds and 1–5 events per second. KRaft advertises `kafka:9092` to containers and `127.0.0.1:29092` to the host by default. For a host-side Python producer set `KAFKA_BOOTSTRAP_SERVERS` to the advertised host and configured port. The initializer waits for a healthy broker, creates the topic if needed and checks for a leader. Broker auto-creation is disabled. The producer uses the encoded simulation ID as key, all-replica acknowledgments, bounded retries and one in-flight request per connection.
+The script picks a fresh simulation ID, checks that the API has no summary for that ID, and waits for the Spark-backed REST summary to reach the acknowledged count. Choose 60–120 seconds and 1–5 events per second. KRaft advertises `kafka:9092` to containers and `127.0.0.1:29092` to the host by default. For a host-side Python producer set `KAFKA_BOOTSTRAP_SERVERS` to the advertised host and configured port. The initializer waits for a healthy broker, creates the topic if needed and checks for a leader. Broker auto-creation is disabled. The producer uses the encoded simulation ID as key, all-replica acknowledgments, bounded retries and one in-flight request per connection.
 
 ```powershell
 docker compose ps -a kafka topic stream
@@ -57,7 +57,8 @@ docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-s
 | Command | Observed result |
 |---|---|
 | `python -m unittest discover -s tests -p test_baseline.py` | 8 passed, including raw-file repair, fixture reconciliation, contract and ledger replay. |
-| `python -m unittest discover -s tests -p test_roman.py` | 7 passed. Checked truncated-response retry, permanent API denial, interrupted selection recovery, stable and independent sequences, bounded clock, outcomes, roster and calibration choice, invalid settings and keyed acknowledgments using a producer test double. |
+| `python -m unittest discover -s tests -p test_roman.py` | 9 passed. The fixture-setup interruption test reused the completed member on restart. A simulated publisher response and malformed optional API response exercised CSV selection and comparison. Other cases checked truncated-response retry, permanent API denial, interrupted selection recovery, stable and independent sequences, bounded clock, outcomes, roster and calibration choice, invalid settings and keyed acknowledgments using a producer test double. |
 | `docker compose --profile jobs config --quiet` | Passed. |
-| `docker version` | Docker engine pipe denied access. Live topic state, broker acknowledgments and Spark offsets remain unverified in this checkout. |
+| `docker version` | Docker engine pipe denied access. A separate TCP connection attempt to the configured host Kafka listener also timed out. Live topic state, broker acknowledgments and Spark offsets remain unverified in this checkout. |
 | `python -m pytest -q` | The available Python 3.12 runtime lacked pytest and the API test dependencies. The two unittest suites above ran with Pydantic 2.14.1. Setup runs the full suite with the pinned dependencies inside Docker. |
+A separate PowerShell check ran live_demo.ps1 with Compose and HTTP test doubles. At 60 seconds and two events per second the script passed 120 events and a 0.5-second interval to the producer, accepted the matching summary and rejected a second run with the existing ID before publication.

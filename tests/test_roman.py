@@ -4,16 +4,54 @@ import io
 import json
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
-from football import ingest
+from football import fixture_cache, ingest
 from football.contracts import Event, OUTCOMES
 from football.producer import DEFAULT, TOPIC, generate, load_rates, publish
 
 
 class DownloadTests(unittest.TestCase):
+    def test_interrupted_fixture_setup_reuses_verified_member(self):
+        source = {"statsbomb/first.json": b"first", "statsbomb/next.json": b"second",
+                  "football_data_co_uk/SP1_15.csv": b"csv"}
+        checks = {name: hashlib.sha256(body).hexdigest() for name, body in source.items()}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(fixture_cache, "FIX", Path(tmp)):
+            (Path(tmp)/"checksums.json").write_text(json.dumps(checks))
+            with patch.object(fixture_cache, "fetch", side_effect=[b"first", TimeoutError]):
+                with self.assertRaises(TimeoutError):
+                    fixture_cache.prepare()
+            with patch.object(fixture_cache, "fetch", side_effect=[b"second", b"csv"]) as fetch:
+                fixture_cache.prepare()
+                self.assertEqual([call.args[1] for call in fetch.call_args_list],
+                                 [checks["statsbomb/next.json"], checks["football_data_co_uk/SP1_15.csv"]])
+            with zipfile.ZipFile(Path(tmp)/"statsbomb-quick.zip") as archive:
+                for name in ("statsbomb/first.json", "statsbomb/next.json"):
+                    self.assertEqual(archive.read(name), source[name])
+
+    def test_publisher_selected_and_malformed_api_falls_back_to_csv(self):
+        mirror_name = "football_data_co_uk/SP1_15.csv"
+        mirror = (ingest.FIX/mirror_name).read_bytes()
+        def fetch(req, timeout):
+            payload = {ingest.CSV: mirror, ingest.API: b'{"matches":null}'}[req.full_url]
+            result = io.BytesIO(payload)
+            result.headers = {}
+            return result
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with patch.multiple(ingest, DATA=root, RAW=root/"raw"):
+                ingest.ingest(limit=1, offline=True)
+                with patch.dict("os.environ", FOOTBALL_DATA_API_KEY="test-token"), patch.object(
+                        ingest, "urlopen", side_effect=fetch), patch.object(ingest.time, "sleep"):
+                    snapshot = ingest.ingest(limit=1)
+            self.assertEqual(snapshot["csv"], "football_data_co_uk/SP1.csv")
+            self.assertEqual(snapshot["api_status"], "unavailable")
+            self.assertEqual(snapshot["csv_comparison"], {"publisher_only": [], "mirror_only": []})
+            self.assertEqual((root/"raw"/snapshot["csv"]).read_bytes(), mirror)
+
     def test_truncated_body_then_success(self):
         def response(body):
             result = io.BytesIO(body)

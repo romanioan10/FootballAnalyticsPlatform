@@ -36,11 +36,16 @@ def save_json(path, obj):
 
 def inspect(path, content, participants=None):
     if path.startswith("football_data_org/"):
-        return api_results(json.loads(content))
+        try:
+            return api_results(json.loads(content))
+        except (KeyError, TypeError, AttributeError) as exc:
+            raise ValueError("Malformed historical API result") from exc
     if path.endswith(".csv"):
         rows = read_results(content)
-        if len(rows) != 380 or len({(home, away) for _, home, away, _, _ in rows}) != 380:
-            raise ValueError("Expected 380 distinct SP1 fixtures")
+        pairs = {(home, away) for _, home, away, _, _ in rows}
+        teams = {team for pair in pairs for team in pair}
+        if len(rows) != 380 or len(pairs) != 380 or len(teams) != 20:
+            raise ValueError("Expected home and away SP1 fixtures for 20 teams")
         return rows
     rows = json.loads(content)
     keys = ("competition_id", "season_id") if "competitions" in path else (

@@ -9,6 +9,8 @@ $count = $Seconds * $EventsPerSecond
 $interval = (1.0 / $EventsPerSecond).ToString([Globalization.CultureInfo]::InvariantCulture)
 Invoke-Compose up -d --wait stream api
 $api = Get-LocalUrl api 8000
+$existing = Invoke-RestMethod "$api/api/simulations?simulation_id=$SimulationId" -TimeoutSec 5
+if ($existing.Count -gt 0) { throw "Simulation $SimulationId already exists. Choose a fresh ID for this live check." }
 Write-Host "Publishing $count events for $SimulationId at up to $EventsPerSecond per second."
 Invoke-Compose run --rm producer --simulation-id $SimulationId --seed 7 --max-events $count --interval $interval
 $deadline = (Get-Date).AddSeconds(120)
