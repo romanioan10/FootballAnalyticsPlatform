@@ -1,14 +1,9 @@
 """Prepare this user's private offline cache from pinned public source revisions."""
 import hashlib
 import json
-import time
 import zipfile
-from urllib.request import urlopen
 
-from .ingest import FIX, atomic
-
-STATS = "https://raw.githubusercontent.com/hudl/open-data/4b73468fc5b0f1950f9f66fada70ad3a4f9327cb/data/"
-RESULTS = "https://raw.githubusercontent.com/rsibi/epl-prediction-2017/21a473fbe8c70b82c19e7ea287a5a9eb2387c56c/Data/Spain/SP1_15.csv"
+from .ingest import BASE as STATS, MIRROR as RESULTS, FIX, atomic, download
 
 
 def checked(content, digest):
@@ -16,18 +11,10 @@ def checked(content, digest):
 
 
 def fetch(url, digest):
-    for attempt in range(3):
-        try:
-            time.sleep(.25)
-            with urlopen(url, timeout=30) as response:
-                data = response.read()
-            if not checked(data, digest):
-                raise ValueError(f"Unexpected checksum at {url}")
-            return data
-        except (ValueError, OSError):
-            if attempt == 2:
-                raise
-            time.sleep(2 ** attempt)
+    def verify(data):
+        if not checked(data, digest):
+            raise ValueError(f"Unexpected checksum at {url}")
+    return download(url, verify)
 
 
 def prepare():
@@ -42,11 +29,21 @@ def prepare():
         except (zipfile.BadZipFile, KeyError):
             pass
     if not valid:
+        # A terminated ZIP writer can lose its central directory. Keep each
+        # verified download until the complete replacement archive is in place.
+        staged = {}
+        for path, digest in members.items():
+            blob = FIX / f"{digest}.part"
+            if not blob.exists() or not checked(blob.read_bytes(), digest):
+                atomic(blob, fetch(STATS + path.removeprefix("statsbomb/"), digest))
+            staged[path] = blob
         temp = archive.with_suffix(".part")
         with zipfile.ZipFile(temp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as target:
-            for path, digest in members.items():
-                target.writestr(path, fetch(STATS + path.removeprefix("statsbomb/"), digest))
+            for path, blob in staged.items():
+                target.write(blob, arcname=path)
         temp.replace(archive)
+        for blob in set(staged.values()):
+            blob.unlink(missing_ok=True)
     name = "football_data_co_uk/SP1_15.csv"
     csv = FIX / name
     if not csv.exists() or not checked(csv.read_bytes(), checks[name]):
