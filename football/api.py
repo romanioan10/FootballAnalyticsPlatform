@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Annotated, Literal
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, computed_field
@@ -42,6 +43,45 @@ class Player(BaseModel):
     completed_passes: int
     source: str
     processed_at: str
+
+
+class TeamMatch(BaseModel):
+    team_id: int
+    name: str
+    match_id: int
+    date: date
+    opponent_id: int
+    opponent: str
+    venue: Literal["home", "away"]
+    goals_for: int
+    goals_against: int
+    goal_difference: int
+    result: Literal["W", "D", "L"]
+    points: int
+    match_number: int
+    cumulative_points: int
+    cumulative_goals_for: int
+    cumulative_goals_against: int
+    cumulative_goal_difference: int
+    source: str
+    processed_at: str
+
+
+class TeamForm(BaseModel):
+    team_id: int
+    name: str
+    window: int
+    as_of: date | None
+    matches_played: int
+    form: str
+    wins: int
+    draws: int
+    losses: int
+    points: int
+    goals_for: int
+    goals_against: int
+    goal_difference: int
+    matches: list[TeamMatch]
 
 
 class Simulation(BaseModel):
@@ -109,6 +149,45 @@ def team(team_id: int) -> Team:
     if not row:
         raise HTTPException(404, "Unknown team")
     return row
+
+
+def history_context(team_id, as_of):
+    database = db()
+    current = database.historical_overview.find_one({"_id": "11/27"}) or {}
+    if not current:
+        raise HTTPException(503, "Historical batch is not available; run the batch job")
+    criteria = {"generation": current["generation"], "team_id": team_id}
+    selected = database.historical_teams.find_one(criteria)
+    if not selected:
+        raise HTTPException(404, "Unknown team")
+    if current.get("history_version", 0) < 1:
+        raise HTTPException(503, "Team history is not available; rerun the batch job")
+    if as_of is not None:
+        criteria["date"] = {"$lte": as_of.isoformat()}
+    return database, criteria, selected
+
+
+@app.get("/api/historical/teams/{team_id}/matches")
+def team_matches(team_id: int, as_of: date | None = None, limit: Limit = 100) -> list[TeamMatch]:
+    database, criteria, _ = history_context(team_id, as_of)
+    return list(database.historical_team_matches.find(criteria)
+                .sort([("date", 1), ("match_id", 1)]).limit(limit))
+
+
+@app.get("/api/historical/teams/{team_id}/form")
+def team_form(team_id: int, window: Annotated[int, Query(ge=1, le=10)] = 5,
+              as_of: date | None = None) -> TeamForm:
+    database, criteria, selected = history_context(team_id, as_of)
+    recent = list(database.historical_team_matches.find(criteria)
+                  .sort([("date", -1), ("match_id", -1)]).limit(window))[::-1]
+    gf, ga = (sum(row[field] for row in recent) for field in ("goals_for", "goals_against"))
+    return dict(team_id=team_id, name=selected["name"], window=window, as_of=as_of,
+                matches_played=len(recent), form="".join(row["result"] for row in recent),
+                wins=sum(row["result"] == "W" for row in recent),
+                draws=sum(row["result"] == "D" for row in recent),
+                losses=sum(row["result"] == "L" for row in recent),
+                points=sum(row["points"] for row in recent), goals_for=gf, goals_against=ga,
+                goal_difference=gf - ga, matches=recent)
 
 
 @app.get("/api/historical/players")

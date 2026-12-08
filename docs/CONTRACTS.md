@@ -15,15 +15,24 @@ A pass has outcome completed or incomplete, a shot has goal or miss, and a foul 
 | historical_overview | Singleton _id 11/27. Active generation, metadata/event/CSV counts, reconciliation and source audit. |
 | historical_teams | Unique generation and team_id. Fixture results, sample-event metrics, source and UTC processing time. |
 | historical_players | Unique generation, player_id and team_id. Player counts within the event sample. |
+| historical_team_matches | Unique generation, team_id and match_id. Official fixture result from one participant's perspective; ISO date, opponent, venue, W/D/L, match points, match number and cumulative totals. Indexed by generation, team_id, date, match_id. |
 | simulation_fixtures | _id simulation_id. Immutable home and away IDs. |
 | simulation_events | Unique (simulation_id,event_id) and (simulation_id,sequence_no). Validated v1 payload, first write wins. |
 | simulation_summaries | _id simulation_id. Latest minute, participants, score and match totals. |
 | simulation_quarantine | _id partition/offset within the single topic. Reason, truncated payload and batch ID. |
 
-A batch publishes its historical generation after preparing both indexed views. Identical input hashes and metric versions reuse the same keys. Previous generations stay available for inspection. Batch writes and reads back both Parquet tables before promoting the new season directory. A rerun recovers the previous directory if interrupted during promotion. Parquet and MongoDB publish separately. Run a single batch writer. Team ties in REST results use team_id for stable display.
+A batch publishes its historical generation after preparing all three indexed views. Identical input hashes and metric versions reuse the same keys. Previous generations stay available for inspection. The team-history metric version is `metrics-v3-team-history`; the published overview records `history_version=1` and `team_match_rows`. Batch writes and reads back both Parquet tables before promoting the new season directory. A rerun recovers the previous directory if interrupted during promotion. Parquet and MongoDB publish separately. Run a single batch writer. Team ties in REST results use team_id for stable display.
 
 Each stream micro-batch validates in offset order. Exact retries are accepted, conflicting payloads are quarantined. For every affected simulation the driver reads unique Mongo events, Spark recalculates totals, overwrites that simulation's Parquet directory and publishes a replacement summary. An interruption can temporarily leave an incomplete archive or lagging summary. Spark reprocesses the uncommitted offsets against persisted events and reconstructs both. One active worker owns the checkpoint. The three stores are eventually consistent.
 
 ## REST
 
 Lists return JSON arrays, including empty arrays. An absent historical overview returns null. Unknown individual teams and simulations return HTTP 404. /api/metadata supplies simulation selector rows. Team and player limits are capped at 500. Team responses include goal_difference calculated from fixture totals. Player order accepts shots, pass_attempts or completed_passes and a team_id filter. Player names can be null when an ID is supplied without a name. Synthetic event pages use after (exclusive sequence cursor) and limit. /health checks process liveness, /ready pings Mongo and /docs lists typed responses.
+
+### Team history and recent form
+
+- `GET /api/historical/teams/{team_id}/matches?as_of=2016-01-17&limit=100` returns ascending `(date, match_id)` rows. `as_of` is an optional inclusive ISO date; the limit defaults to 100 and accepts 1–500. Cumulative values always start at the beginning of the season. This is played order, not scheduled matchweek or league position.
+- Each match contains `team_id`, `name`, `match_id`, `date`, `opponent_id`, `opponent`, `venue` (`home`/`away`), `goals_for`, `goals_against`, `goal_difference`, `result` (`W`/`D`/`L`), `points`, `match_number`, `cumulative_points`, `cumulative_goals_for`, `cumulative_goals_against`, `cumulative_goal_difference`, `source` and `processed_at`.
+- `GET /api/historical/teams/{team_id}/form?window=5&as_of=2016-01-17` selects the latest N eligible rows with a descending indexed query, then returns them oldest to newest. `window` defaults to 5 and accepts 1–10. The response includes the requested window/cutoff, actual `matches_played`, a `form` string such as `WDLWW`, wins/draws/losses, points, goals for/against/difference and the selected `matches`.
+- Both routes read one published generation. Before a batch has published history, they return HTTP 503 with rerun guidance; an unknown team within a published generation returns 404. A valid team before its first fixture returns an empty match list or a form response with zero matches/totals and an empty form string. Invalid dates, limits and windows return 422.
+- Existing routes and the synthetic v1 contract are unchanged. Rebuild the app/Spark images and rerun batch when upgrading from a pre-history generation. API requests read Mongo views; they do not run Spark or scan Parquet.

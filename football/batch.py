@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-from pyspark.sql import SparkSession, functions as F
+from pyspark.sql import SparkSession, Window, functions as F
 from pymongo import ReplaceOne
 
 from .audit import audit, inputs
@@ -47,6 +47,31 @@ def team_metrics(matches, events):
         events.groupBy("team_id").agg(F.countDistinct("match_id").alias("event_matches"),
                                       *event_metrics()), "team_id", "left").fillna({"event_matches": 0})
     return teams.withColumn("pass_completion_pct", F.expr("100.0D * completed_passes / nullif(pass_attempts,0)"))
+
+
+def team_history(matches):
+    """Official fixture results from each participant's perspective, in played order."""
+    sides = []
+    for side, other, gf, ga, venue in (("home", "away", "hg", "ag", "home"),
+                                       ("away", "home", "ag", "hg", "away")):
+        sides.append(matches.select(
+            "match_id", "date", F.col(side + "_id").alias("team_id"),
+            F.col(side).alias("name"), F.col(other + "_id").alias("opponent_id"),
+            F.col(other).alias("opponent"), F.lit(venue).alias("venue"),
+            F.col(gf).alias("goals_for"), F.col(ga).alias("goals_against")))
+    history = sides[0].unionByName(sides[1]).withColumn(
+        "result", F.when(F.col("goals_for") > F.col("goals_against"), "W")
+        .when(F.col("goals_for") == F.col("goals_against"), "D").otherwise("L"))
+    history = history.withColumns({
+        "points": F.when(F.col("result") == "W", 3).when(F.col("result") == "D", 1).otherwise(0),
+        "goal_difference": F.col("goals_for") - F.col("goals_against")})
+    ordered = Window.partitionBy("team_id").orderBy("date", "match_id")
+    cumulative = ordered.rowsBetween(Window.unboundedPreceding, Window.currentRow)
+    history = history.withColumn("match_number", F.row_number().over(ordered))
+    for metric in ("points", "goals_for", "goals_against", "goal_difference"):
+        history = history.withColumn("cumulative_" + metric, F.sum(metric).over(cumulative))
+    # ISO dates sort chronologically in Mongo and avoid unsupported BSON date objects.
+    return history.withColumn("date", F.date_format("date", "yyyy-MM-dd"))
 
 
 def publish_parquet(spark, destination, tables):
@@ -102,6 +127,16 @@ def run(spark, report, selection, fixtures):
     if events.filter("match_id is null").take(1) or events.count() != report["events"]:
         raise ValueError("Spark event ingestion differs from raw audit")
     teams = team_metrics(matches, events).collect()
+    history = team_history(matches).collect()
+    if len(history) != 2 * len(fixtures) or len({(r.team_id, r.match_id) for r in history}) != len(history):
+        raise ValueError("Historical fixture perspectives are missing or duplicated")
+    latest = {r.team_id: r for r in sorted(history, key=lambda r: (r.date, r.match_id))}
+    for team in teams:
+        last = latest[team.team_id]
+        if last.match_number != team.matches_played or any(
+                last["cumulative_" + metric] != team[metric]
+                for metric in ("points", "goals_for", "goals_against", "goal_difference")):
+            raise ValueError("Historical timeline disagrees with season totals")
     sample = report["sample_team"]
     sample_team = next(row.asDict() for row in teams if row.team_id == sample["team_id"])
     if any(sample_team[key] != value for key, value in sample.items()):
@@ -117,14 +152,18 @@ def run(spark, report, selection, fixtures):
     parquet = publish_parquet(spark, curated, (("matches", matches, len(fixtures)),
                                                 ("events", events, report["events"])))
     inputs_hash = sorted((r["path"], r["sha256"]) for r in json.loads((DATA / "manifest.json").read_bytes()))
-    generation = hashlib.sha256(json.dumps(["metrics-v2", inputs_hash]).encode()).hexdigest()
+    generation = hashlib.sha256(json.dumps(["metrics-v3-team-history", inputs_hash]).encode()).hexdigest()
     stamp = datetime.now(timezone.utc).isoformat()
     database = db()
     scope = dict(competition_id=COMPETITION_ID, season_id=SEASON_ID)
     database.historical_teams.create_index([("generation", 1), ("points", -1), ("team_id", 1)])
     database.historical_players.create_index(
         [("generation", 1), ("completed_passes", -1), ("player_id", 1), ("team_id", 1)])
-    for name, rows, keys in [("teams", teams, ["team_id"]), ("players", players.collect(), ["player_id", "team_id"])]:
+    database.historical_team_matches.create_index(
+        [("generation", 1), ("team_id", 1), ("date", 1), ("match_id", 1)])
+    for name, rows, keys in [("teams", teams, ["team_id"]),
+                             ("players", players.collect(), ["player_id", "team_id"]),
+                             ("team_matches", history, ["team_id", "match_id"])]:
         collection = database["historical_" + name]
         collection.create_index([("generation", 1)] + [(k, 1) for k in keys], unique=True)
         operations = []
@@ -134,7 +173,8 @@ def run(spark, report, selection, fixtures):
             operations.append(ReplaceOne(key, doc, upsert=True))
         if operations:
             collection.bulk_write(operations)
-    overview = dict(report, **scope, processed_at=stamp, generation=generation, source_csv=selection["csv"],
+    overview = dict(report, **scope, history_version=1, team_match_rows=len(history),
+                    processed_at=stamp, generation=generation, source_csv=selection["csv"],
                     source="StatsBomb Open Data", league_goals=sum(m["hg"] + m["ag"] for m in fixtures))
     database.historical_overview.replace_one({"_id": "11/27"}, overview, upsert=True)
     def rates(row):
@@ -151,7 +191,8 @@ def run(spark, report, selection, fixtures):
     save_json(DATA / "batch_report.json",
               dict(**scope, generation=generation, selected_match_ids=selection["selected"],
                    fixture=report["sample"], sample_team=sample_team,
-                   parquet=parquet, batch_seconds=round(perf_counter() - started, 3)))
+                   team_match_rows=len(history), parquet=parquet,
+                   batch_seconds=round(perf_counter() - started, 3)))
     print(json.dumps(overview))
 
 

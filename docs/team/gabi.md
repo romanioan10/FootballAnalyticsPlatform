@@ -56,3 +56,36 @@ Invoke-RestMethod http://localhost:8000/api/historical/teams |
 Expect 380 match rows, 9,687 event rows and one Parquet file per table on both runs. MongoDB should contain 20 team views in the active generation and both view counts should stay stable. In the API, expect the audited Real Madrid results and null event counts for teams with zero event matches. The batch report captures the schemas, Spark partition counts, file sizes and processing time. Use the configured API port if it differs from 8000.
 
 Only the selected three event and lineup pairs were audited. Full-season processing remains unmeasured. The independent audit holds event IDs in driver memory and the batch collects ranked view rows before writing MongoDB. Larger runs should measure those limits and Parquet file sizes before changing partition targets. Standings currently order by points and use team ID to display ties consistently. Competition-specific tiebreakers remain follow-up work.
+
+## Team history and recent form (2026-12-08)
+
+Branch `feature/gabi-team-history` extends the merged baseline `2267e9b`. Spark now derives both participant perspectives for every fixture and uses ordered windows for cumulative points/goals. The batch validates the final history row for every team against its season summary before writing Mongo. The `metrics-v3-team-history` generation includes the new uniquely indexed `historical_team_matches` collection, and the overview is published after all three historical views are prepared.
+
+New endpoints:
+
+```text
+GET /api/historical/teams/220/matches
+GET /api/historical/teams/220/form?window=5
+GET /api/historical/teams/220/form?window=5&as_of=2016-01-17
+```
+
+The inclusive date cutoff applies to both routes. History and selected form matches display oldest to newest, with match ID breaking same-day ties. A five-match window can contain fewer matches near the start of the season. Known teams before their first match return empty history and zero form totals. Before upgrading the batch generation, the new routes return 503 with rerun guidance. Existing API routes and event contracts remain compatible.
+
+### Feature verification
+
+Application/API tests cover date cutoffs, bounded form windows, chronological results, empty history, unknown teams and pre-upgrade readiness. The Spark history test covers shuffled fixtures, same-day ordering, home/away perspectives, W/D/L and cumulative totals. Existing streaming tests continue to exercise shared contract compatibility.
+
+The offline demo batch published 760 team/fixture rows in 47.977 seconds. The refreshed HTTP API returned 38 Real Madrid matches, final cumulative points/goals 90/110/34, last-five form `WWWWW` (15 points, 12 goals for, four against), and 20 matches through the inclusive 2016-01-17 cutoff. Before publishing the new generation, the new endpoints correctly returned 503 against the old generation. API and Mongo remain healthy for inspection. Local live evidence is in ignored `data/team_history_batch.log`, `data/batch_report.json` and `data/team_history_live.json`.
+
+### Grafana handoff for Yasmine
+
+Use the existing `/api/historical/teams` response for the team selector. Substitute its `team_id` in the routes above.
+
+| Panel | Endpoint and fields |
+| --- | --- |
+| Fixture table | `/teams/{team_id}/matches`: `date`, `opponent`, `venue`, `goals_for`, `goals_against`, `result`, `points` |
+| Cumulative points | Same history rows: `date`, `cumulative_points` |
+| Cumulative goals | Same history rows: `date`, `cumulative_goals_for`, `cumulative_goals_against` |
+| Recent form | `/teams/{team_id}/form?window=5`: `form`, `matches_played`, `points`, W/D/L totals; `matches` contains the selected fixtures |
+
+Endpoint paths in this table are relative to `/api/historical`. The history route returns an array; form returns an object. Both cover official fixture results across the season, independently of detailed-event coverage. The historical dashboard remains Yasmine's integration work.
