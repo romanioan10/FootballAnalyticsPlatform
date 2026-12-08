@@ -68,6 +68,7 @@ services:
     command: ["python", "-m", "football.ingest"]
   batch:
     <<: *spark
+    volumes: ["./data:/app/data", "./fixtures:/app/fixtures:ro", "stream-state:/state"]
     profiles: [jobs]
     depends_on: {mongo: {condition: service_healthy}}
     command: ["python", "-m", "football.batch"]
