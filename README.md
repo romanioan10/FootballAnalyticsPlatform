@@ -2,7 +2,7 @@
 
 Team 1 – Stucanii · Deliverable 3, weeks 11–12. Historical La Liga results and event statistics are served alongside a separate monitor for fictional matches. This workspace has a verified three-match offline cache. On a fresh checkout, setup downloads a private copy from pinned source revisions. Raw datasets are excluded from Git and published image layers.
 
-**Evidence from this workspace.** The source audit reconciled 380 of 380 fixture scores and inspected 9,687 events. Docker Compose configuration passed. Container builds and live integration still require a Docker Desktop rehearsal. See [D3 progress and test evidence](docs/D3_PROGRESS.md).
+**Evidence from this workspace.** The source audit reconciled 380 of 380 fixture scores and inspected 9,687 events. Historical Spark/Parquet/Mongo/API verification passed, and Tudor recorded a streaming restart/recovery rehearsal. Dashboard GUI and fresh-machine checks remain pending. See [D3 progress and test evidence](docs/D3_PROGRESS.md).
 
 ## First run on Windows
 
@@ -126,6 +126,20 @@ docker compose exec mongo mongosh football --quiet --eval 'db.simulation_summari
 The verified run uses the CSV. If you have an entitled football-data.org account, set FOOTBALL_DATA_API_KEY in the local .env. Ingestion also attempts the finished 2015/16 PD match endpoint, preserves its JSON and reports exact API join coverage when accessible. The authenticated request has not been run here. Ingestion tries the Football-Data publisher first. Cached original files and the private source snapshot permit repeat runs. Use `--offline` to skip HTTP and `--full` only for an intentional full-season download. Quick mode loads complete fixture metadata and three detailed event/lineup pairs. Full event coverage and disk usage have not been tested. Run one ingestion/batch writer at a time. Stop the stream while running batch on a memory-constrained laptop.
 
 Inspect data/raw, data/manifest.json, data/selection.json, data/validation.json, data/calibration.json, data/curated and data/synthetic. Mongo, Kafka, Grafana and stream checkpoints use named volumes. Stopping or recreating services preserves these. **Reset warning:** deleting volumes or the bind-mounted data directory discards evidence and may desynchronize Kafka offsets and Mongo. Replays use an existing simulation ID and checkpoint. A fresh classroom run only needs a new ID.
+
+## Historical team history and form
+
+After rebuilding the application and Spark images and running the offline ingestion/batch stages, inspect these routes in `/docs` or PowerShell:
+
+```powershell
+Invoke-RestMethod 'http://localhost:8000/api/historical/teams/220/matches'
+Invoke-RestMethod 'http://localhost:8000/api/historical/teams/220/form?window=5'
+Invoke-RestMethod 'http://localhost:8000/api/historical/teams/220/form?window=5&as_of=2016-01-17'
+```
+
+The history uses all 380 official fixture results (760 team perspectives). Each team has 38 matches in this snapshot. Rows include opponent, venue, result, match points and cumulative points/goals. Form selects the most recent eligible matches and displays them oldest to newest. The optional date cutoff includes that day's fixtures. These results do not depend on the three-match detailed-event sample. A pre-upgrade batch generation returns 503 with rerun guidance on the new routes.
+
+Use the configured API port if it differs from 8000. Grafana integration examples are in [Gabi's note](docs/team/gabi.md).
 
 ## Troubleshooting
 
