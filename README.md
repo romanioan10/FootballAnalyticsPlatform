@@ -33,7 +33,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/setup.ps1
 .\scripts\setup.ps1
 ```
 
-Setup creates `.env` if needed, validates Compose, builds the application, Spark and Grafana images, verifies the nine private source files and runs pytest inside the application image. Wait for the pytest **passed** summary before continuing. If a build, download or test fails, fix the first reported error and rerun setup. In the Git Bash command, `-File` passes the script to Windows PowerShell, `-NoProfile` skips personal startup settings and `-ExecutionPolicy Bypass` applies only to that process. The same launcher works from PowerShell if its script policy blocks direct invocation.
+Setup creates `.env` if needed, validates Compose, builds the application, Spark and Grafana images, verifies the nine private source files and runs the application tests. It then starts MongoDB, checks its connection, and runs the batch, recovery and historical integration tests in the Spark image. Integration tests use temporary directories and disposable test databases. Wait for both pytest **passed** summaries; the Spark checks must not be skipped. If a build, download or test fails, fix the first reported error and rerun setup. In the Git Bash command, `-File` passes the script to Windows PowerShell, `-NoProfile` skips personal startup settings and `-ExecutionPolicy Bypass` applies only to that process. The same launcher works from PowerShell if its script policy blocks direct invocation.
 
 ### 3. Load the data and start a match
 
@@ -139,7 +139,13 @@ Invoke-RestMethod 'http://localhost:8000/api/historical/teams/220/form?window=5&
 
 The history uses all 380 official fixture results (760 team perspectives). Each team has 38 matches in this snapshot. Rows include opponent, venue, result, match points and cumulative points/goals. Form selects the most recent eligible matches and displays them oldest to newest. The optional date cutoff includes that day's fixtures. These results do not depend on the three-match detailed-event sample. A pre-upgrade batch generation returns 503 with rerun guidance on the new routes.
 
-Use the configured API port if it differs from 8000. Grafana integration examples are in [Gabi's note](docs/team/gabi.md).
+Run the reproducible historical check independently with:
+
+```powershell
+docker compose run --rm batch python -m pytest -q tests/test_historical.py
+```
+
+It performs two offline batches in isolated storage and verifies Parquet, Mongo counts, every team's history, API cutoffs/form and existing rankings. It does not replace the live demo dataset. Use the configured API port if it differs from 8000. Grafana integration examples are in [Gabi's note](docs/team/gabi.md).
 
 ## Troubleshooting
 

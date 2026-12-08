@@ -71,11 +71,23 @@ GET /api/historical/teams/220/form?window=5&as_of=2016-01-17
 
 The inclusive date cutoff applies to both routes. History and selected form matches display oldest to newest, with match ID breaking same-day ties. A five-match window can contain fewer matches near the start of the season. Known teams before their first match return empty history and zero form totals. Before upgrading the batch generation, the new routes return 503 with rerun guidance. Existing API routes and event contracts remain compatible.
 
-### Feature verification
+### Reproducible checks
 
-Application/API tests cover date cutoffs, bounded form windows, chronological results, empty history, unknown teams and pre-upgrade readiness. The Spark history test covers shuffled fixtures, same-day ordering, home/away perspectives, W/D/L and cumulative totals. Existing streaming tests continue to exercise shared contract compatibility.
+```powershell
+docker compose build api batch
+docker compose run --rm jobs python -m football.fixture_cache
+docker compose run --rm batch python -m pytest -q -rs tests/test_batch.py tests/test_stream.py tests/test_historical.py
+```
 
-The offline demo batch published 760 team/fixture rows in 47.977 seconds. The refreshed HTTP API returned 38 Real Madrid matches, final cumulative points/goals 90/110/34, last-five form `WWWWW` (15 points, 12 goals for, four against), and 20 matches through the inclusive 2016-01-17 cutoff. Before publishing the new generation, the new endpoints correctly returned 503 against the old generation. API and Mongo remain healthy for inspection. Local live evidence is in ignored `data/team_history_batch.log`, `data/batch_report.json` and `data/team_history_live.json`.
+`tests/test_historical.py` runs two real offline batches with a temporary data lake and a randomly named disposable Mongo database. It checks all 760 team/fixture perspectives, all 20 teams' chronological/cumulative values against an independent Python recount, stable generations/counts, both typed Parquet tables, Real Madrid's 38 matches and final 90/110/34 totals, date cutoffs and form windows, null event metrics and completed-pass rankings. Cleanup drops only its own test database. It fails if Mongo is unavailable.
+
+`tests/test_batch.py` covers failed second-table validation, recovery after the previous directory was renamed, failed promotion with rollback, and a successful subsequent replacement. A larger generated input verifies retained writer parallelism and the 100,000-row file cap; it is a storage test, not official historical data. Setup now runs application tests separately and runs Spark/Mongo tests after checking Mongo connectivity.
+
+### Executed verification
+
+On 2026-12-08, `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/setup.ps1` completed successfully: Compose validation, app/Spark/Grafana builds, verification of all nine cached source files, 24 application tests (5.02 s) and 10 Spark/Mongo tests (157.46 s), with no skips. The two test stages each reported the same Starlette/AnyIO deprecation warning. The process-scoped launcher was needed because direct script execution is disabled on this Windows machine; no machine-wide policy was changed. Python and PowerShell parsing and `git diff --check` also passed.
+
+The subsequent offline demo batch published 760 team/fixture rows in 47.977 seconds, retaining the existing 380-match and 9,687-event Parquet tables with one file each (8,263 and 382,225 bytes). Its generation is `7d13e6b936c8d43de6ae6d8776e5b2d26c207c7083aac1a376dcdf7e47797e9d`. The refreshed HTTP API returned 38 Real Madrid matches, final cumulative points/goals 90/110/34, last-five form `WWWWW` (15 points, 12 goals for, four against), and 20 matches through the inclusive 2016-01-17 cutoff. Before publishing the new generation, the new endpoints correctly returned 503 against the old generation. API and Mongo remain healthy for inspection. Local live evidence is in ignored `data/team_history_batch.log`, `data/batch_report.json` and `data/team_history_live.json`.
 
 ### Grafana handoff for Yasmine
 
