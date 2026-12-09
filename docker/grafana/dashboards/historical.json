@@ -1,31 +1,122 @@
 {
   "uid": "liga-history",
   "title": "Historical La Liga 2015/16",
+  "description": "Deliverable 3 | FastAPI REST views | StatsBomb 11/27",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
+  "editable": false,
   "timezone": "browser",
+  "tags": [
+    "football",
+    "D3"
+  ],
   "refresh": "",
   "time": {
     "from": "now-1h",
     "to": "now"
   },
+  "timepicker": {
+    "hidden": true,
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m"
+    ]
+  },
+  "links": [
+    {
+      "title": "Historical La Liga",
+      "url": "/d/liga-history",
+      "type": "link"
+    },
+    {
+      "title": "SYNTHETIC monitor",
+      "url": "/d/fictional-match",
+      "type": "link"
+    }
+  ],
   "templating": {
-    "list": []
+    "list": [
+      {
+        "name": "team_id",
+        "label": "Team (detail and player panels)",
+        "type": "query",
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "football-rest"
+        },
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false,
+        "query": {
+          "refId": "variable",
+          "queryType": "infinity",
+          "infinityQuery": {
+            "refId": "A",
+            "type": "json",
+            "source": "url",
+            "format": "table",
+            "parser": "backend",
+            "url": "http://api:8000/api/historical/teams?limit=500",
+            "url_options": {
+              "method": "GET"
+            },
+            "root_selector": "",
+            "columns": [
+              {
+                "selector": "name",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "team_id",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "filters": []
+          }
+        },
+        "options": [],
+        "current": {
+          "text": "Real Madrid",
+          "value": "220"
+        },
+        "sort": 1
+      }
+    ]
   },
   "panels": [
     {
       "id": 1,
-      "title": "Season results · points order (ties by team ID)",
-      "type": "table",
+      "title": "Historical sources and coverage",
+      "type": "text",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**REAL HISTORICAL DATA — La Liga 2015/16.** Season results use StatsBomb fixtures, cross-checked with Football-Data.co.uk. Event/player metrics cover only processed fixtures; unequal coverage makes raw totals unsuitable as full-season rankings. **Not available** means unobserved, never zero.\n\nThe selector filters the team detail and player panels; league comparisons stay visible. Points ties use team ID, not official head-to-head tiebreakers. If empty, run ingestion and batch, then reload. Credits: StatsBomb Open Data / Football-Data.co.uk."
+      }
+    },
+    {
+      "id": 2,
+      "title": "Season and processed-sample KPIs",
+      "type": "stat",
+      "description": "Fixtures/goals cover the season; event fixtures and events cover only the processed sample. Missing batch data is not zero.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "football-rest"
       },
       "gridPos": {
         "x": 0,
-        "y": 0,
+        "y": 4,
         "w": 24,
-        "h": 8
+        "h": 4
       },
       "targets": [
         {
@@ -34,61 +125,63 @@
           "source": "url",
           "format": "table",
           "parser": "backend",
-          "url": "http://api:8000/api/historical/teams",
+          "url": "http://api:8000/api/historical/overview",
           "url_options": {
             "method": "GET"
           },
-          "root_selector": "",
+          "root_selector": "$type($) = 'object' ? [$] : []",
           "columns": [
             {
-              "selector": "name",
-              "text": "name",
-              "type": "string"
-            },
-            {
-              "selector": "matches_played",
-              "text": "matches played",
+              "selector": "metadata_matches",
+              "text": "Season fixtures",
               "type": "number"
             },
             {
-              "selector": "wins",
-              "text": "wins",
+              "selector": "league_goals",
+              "text": "Season goals",
               "type": "number"
             },
             {
-              "selector": "draws",
-              "text": "draws",
+              "selector": "selected_matches",
+              "text": "Event fixtures covered",
               "type": "number"
             },
             {
-              "selector": "losses",
-              "text": "losses",
-              "type": "number"
-            },
-            {
-              "selector": "goals_for",
-              "text": "goals for",
-              "type": "number"
-            },
-            {
-              "selector": "goals_against",
-              "text": "goals against",
-              "type": "number"
-            },
-            {
-              "selector": "points",
-              "text": "points",
+              "selector": "events",
+              "text": "Sample events",
               "type": "number"
             }
           ],
           "filters": []
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "Not available"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "horizontal"
+      }
     },
     {
-      "id": 2,
-      "title": "StatsBomb event coverage by team · blank means unobserved",
+      "id": 3,
+      "title": "Season results | points order (ties by team ID)",
       "type": "table",
+      "description": "",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "football-rest"
@@ -97,7 +190,7 @@
         "x": 0,
         "y": 8,
         "w": 24,
-        "h": 8
+        "h": 10
       },
       "targets": [
         {
@@ -106,7 +199,7 @@
           "source": "url",
           "format": "table",
           "parser": "backend",
-          "url": "http://api:8000/api/historical/teams",
+          "url": "http://api:8000/api/historical/teams?limit=500",
           "url_options": {
             "method": "GET"
           },
@@ -114,52 +207,270 @@
           "columns": [
             {
               "selector": "name",
-              "text": "name",
+              "text": "Team",
+              "type": "string"
+            },
+            {
+              "selector": "matches_played",
+              "text": "Played",
+              "type": "number"
+            },
+            {
+              "selector": "wins",
+              "text": "W",
+              "type": "number"
+            },
+            {
+              "selector": "draws",
+              "text": "D",
+              "type": "number"
+            },
+            {
+              "selector": "losses",
+              "text": "L",
+              "type": "number"
+            },
+            {
+              "selector": "goals_for",
+              "text": "GF",
+              "type": "number"
+            },
+            {
+              "selector": "goals_against",
+              "text": "GA",
+              "type": "number"
+            },
+            {
+              "selector": "goal_difference",
+              "text": "GD",
+              "type": "number"
+            },
+            {
+              "selector": "points",
+              "text": "Points",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "Not available"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 4,
+      "title": "Selected team | season results",
+      "type": "table",
+      "description": "",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 12,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/historical/teams?limit=500",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "[$[$string(team_id) = '${team_id}']]",
+          "columns": [
+            {
+              "selector": "name",
+              "text": "Team",
+              "type": "string"
+            },
+            {
+              "selector": "matches_played",
+              "text": "Played",
+              "type": "number"
+            },
+            {
+              "selector": "wins",
+              "text": "W",
+              "type": "number"
+            },
+            {
+              "selector": "draws",
+              "text": "D",
+              "type": "number"
+            },
+            {
+              "selector": "losses",
+              "text": "L",
+              "type": "number"
+            },
+            {
+              "selector": "goals_for",
+              "text": "GF",
+              "type": "number"
+            },
+            {
+              "selector": "goals_against",
+              "text": "GA",
+              "type": "number"
+            },
+            {
+              "selector": "goal_difference",
+              "text": "GD",
+              "type": "number"
+            },
+            {
+              "selector": "points",
+              "text": "Points",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "Not available"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 5,
+      "title": "Selected team | event-sample coverage",
+      "type": "table",
+      "description": "",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 18,
+        "w": 12,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/historical/teams?limit=500",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "[$[$string(team_id) = '${team_id}']]",
+          "columns": [
+            {
+              "selector": "name",
+              "text": "Team",
               "type": "string"
             },
             {
               "selector": "event_matches",
-              "text": "event matches",
+              "text": "Covered matches",
               "type": "number"
             },
             {
               "selector": "shots",
-              "text": "shots",
+              "text": "Shots",
               "type": "number"
             },
             {
               "selector": "pass_attempts",
-              "text": "pass attempts",
+              "text": "Attempted passes",
               "type": "number"
             },
             {
               "selector": "completed_passes",
-              "text": "completed passes",
+              "text": "Completed passes",
               "type": "number"
             },
             {
               "selector": "pass_completion_pct",
-              "text": "pass completion pct",
+              "text": "Pass completion",
               "type": "number"
             }
           ],
           "filters": []
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "Not available"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pass completion"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
     },
     {
-      "id": 3,
-      "title": "Top passers · processed match sample",
-      "type": "table",
+      "id": 6,
+      "title": "Top teams by shots | covered fixtures only",
+      "type": "barchart",
+      "description": "Top 10 observed teams; raw shots from unequal sample coverage. Unobserved teams excluded.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "football-rest"
       },
       "gridPos": {
         "x": 0,
-        "y": 16,
-        "w": 24,
-        "h": 8
+        "y": 23,
+        "w": 12,
+        "h": 9
       },
       "targets": [
         {
@@ -168,7 +479,150 @@
           "source": "url",
           "format": "table",
           "parser": "backend",
-          "url": "http://api:8000/api/historical/players?limit=10",
+          "url": "http://api:8000/api/historical/teams?limit=500",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "[$[event_matches > 0]^(>shots, <team_id)[[0..9]]]",
+          "columns": [
+            {
+              "selector": "name",
+              "text": "Team",
+              "type": "string"
+            },
+            {
+              "selector": "shots",
+              "text": "Shots",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "Not available"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always",
+        "legend": {
+          "showLegend": false
+        },
+        "xField": "Team"
+      }
+    },
+    {
+      "id": 7,
+      "title": "Top teams by pass completion | covered fixtures only",
+      "type": "barchart",
+      "description": "Completed / attempted passes x 100. Only teams with observed attempts; coverage differs by team.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 23,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/historical/teams?limit=500",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "[$[pass_attempts > 0]^(>pass_completion_pct, <team_id)[[0..9]]]",
+          "columns": [
+            {
+              "selector": "name",
+              "text": "Team",
+              "type": "string"
+            },
+            {
+              "selector": "pass_completion_pct",
+              "text": "Pass completion",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "Not available"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pass completion"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always",
+        "legend": {
+          "showLegend": false
+        },
+        "xField": "Team"
+      }
+    },
+    {
+      "id": 8,
+      "title": "Selected team | top completed passers (sample)",
+      "type": "table",
+      "description": "No rows means this team has no processed player events. Names may be missing; use Player ID.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/historical/players?team_id=${team_id}&sort=completed_passes&limit=10",
           "url_options": {
             "method": "GET"
           },
@@ -176,47 +630,60 @@
           "columns": [
             {
               "selector": "name",
-              "text": "name",
+              "text": "Player",
               "type": "string"
             },
             {
-              "selector": "team_id",
-              "text": "team id",
-              "type": "number"
-            },
-            {
-              "selector": "pass_attempts",
-              "text": "pass attempts",
+              "selector": "player_id",
+              "text": "Player ID",
               "type": "number"
             },
             {
               "selector": "completed_passes",
-              "text": "completed passes",
+              "text": "Completed passes",
+              "type": "number"
+            },
+            {
+              "selector": "pass_attempts",
+              "text": "Attempted passes",
               "type": "number"
             },
             {
               "selector": "shots",
-              "text": "shots",
+              "text": "Shots",
               "type": "number"
             }
           ],
           "filters": []
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "Not available"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
     },
     {
-      "id": 4,
-      "title": "Top shooters · processed match sample",
-      "type": "barchart",
+      "id": 9,
+      "title": "Selected team | top shooters (sample)",
+      "type": "table",
+      "description": "Shots include goals. Processed sample only.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "football-rest"
       },
       "gridPos": {
-        "x": 0,
-        "y": 24,
-        "w": 24,
-        "h": 8
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 9
       },
       "targets": [
         {
@@ -225,7 +692,7 @@
           "source": "url",
           "format": "table",
           "parser": "backend",
-          "url": "http://api:8000/api/historical/players?sort=shots&limit=10",
+          "url": "http://api:8000/api/historical/players?team_id=${team_id}&sort=shots&limit=10",
           "url_options": {
             "method": "GET"
           },
@@ -233,18 +700,40 @@
           "columns": [
             {
               "selector": "name",
-              "text": "name",
+              "text": "Player",
               "type": "string"
             },
             {
+              "selector": "player_id",
+              "text": "Player ID",
+              "type": "number"
+            },
+            {
               "selector": "shots",
-              "text": "shots",
+              "text": "Shots",
+              "type": "number"
+            },
+            {
+              "selector": "completed_passes",
+              "text": "Completed passes",
               "type": "number"
             }
           ],
           "filters": []
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "Not available"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
     }
   ]
 }

@@ -35,20 +35,7 @@ if ($Replay) {
     Invoke-Compose run --rm producer --simulation-id $SimulationId --seed 7 --max-events $Count --interval 0
 }
 $summary = Wait-Summary $Count
-foreach ($uid in 'liga-history','fictional-match') {
-    $dashboard = (Invoke-RestMethod "$grafana/api/dashboards/uid/$uid").dashboard
-    foreach ($panel in $dashboard.panels) {
-        $query = $panel.targets[0]
-        $query.url = $query.url.Replace('${simulation_id}', $SimulationId)
-        $query | Add-Member -NotePropertyName datasource -NotePropertyValue $panel.datasource -Force
-        $body = @{ queries = @($query); from = 'now-1h'; to = 'now' } | ConvertTo-Json -Depth 20
-        $response = Invoke-RestMethod "$grafana/api/ds/query" -Method Post -ContentType 'application/json' -Body $body
-        $result = $response.results.A
-        if ($result.error -or !$result.frames -or $result.frames[0].data.values[0].Count -lt 1) {
-            throw "Infinity returned no usable rows for $($panel.title): $($result.error)"
-        }
-    }
-}
+& "$PSScriptRoot/verify_grafana.ps1" -SimulationId $SimulationId -ApiUrl $api -GrafanaUrl $grafana
 $rows = @()
 $after = 0
 while ($rows.Count -lt $Count) {

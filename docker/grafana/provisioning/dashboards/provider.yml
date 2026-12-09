@@ -1,6 +1,10 @@
 apiVersion: 1
 providers:
   - name: Football
+    orgId: 1
+    folder: Football Analytics
     type: file
+    allowUiUpdates: false
+    updateIntervalSeconds: 10
     options:
       path: /opt/dashboards
