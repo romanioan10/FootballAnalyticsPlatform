@@ -5,6 +5,9 @@ datasources:
     type: yesoreyeram-infinity-datasource
     access: proxy
     url: http://api:8000
+    isDefault: true
+    editable: false
+    version: 2
     jsonData:
       allowedHosts:
         - http://api:8000

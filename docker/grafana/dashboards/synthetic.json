@@ -1,25 +1,54 @@
 {
   "uid": "fictional-match",
   "title": "Synthetic Match Monitor",
+  "description": "Deliverable 3 | FastAPI REST views | StatsBomb 11/27",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
+  "editable": false,
   "timezone": "browser",
+  "tags": [
+    "football",
+    "D3"
+  ],
   "refresh": "5s",
   "time": {
     "from": "now-1h",
     "to": "now"
   },
+  "timepicker": {
+    "hidden": true,
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m"
+    ]
+  },
+  "links": [
+    {
+      "title": "Historical La Liga",
+      "url": "/d/liga-history",
+      "type": "link"
+    },
+    {
+      "title": "SYNTHETIC monitor",
+      "url": "/d/fictional-match",
+      "type": "link"
+    }
+  ],
   "templating": {
     "list": [
       {
         "name": "simulation_id",
-        "label": "Fictional match",
+        "label": "SYNTHETIC simulation ID",
         "type": "query",
         "datasource": {
           "type": "yesoreyeram-infinity-datasource",
           "uid": "football-rest"
         },
         "refresh": 1,
+        "multi": false,
+        "includeAll": false,
         "query": {
           "refId": "variable",
           "queryType": "infinity",
@@ -37,7 +66,7 @@
             "columns": [
               {
                 "selector": "simulation_id",
-                "text": "simulation id",
+                "text": "simulation_id",
                 "type": "string"
               }
             ],
@@ -45,86 +74,174 @@
           }
         },
         "options": [],
-        "current": {}
+        "current": {},
+        "sort": 1
+      },
+      {
+        "name": "home_team_id",
+        "label": "home team ID",
+        "type": "query",
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "football-rest"
+        },
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false,
+        "query": {
+          "refId": "variable",
+          "queryType": "infinity",
+          "infinityQuery": {
+            "refId": "A",
+            "type": "json",
+            "source": "url",
+            "format": "table",
+            "parser": "backend",
+            "url": "http://api:8000/api/simulations?simulation_id=${simulation_id}",
+            "url_options": {
+              "method": "GET"
+            },
+            "root_selector": "[$[simulation_id = '${simulation_id}']]",
+            "columns": [
+              {
+                "selector": "home_team_id",
+                "text": "home_team_id",
+                "type": "string"
+              }
+            ],
+            "filters": []
+          }
+        },
+        "options": [],
+        "current": {},
+        "hide": 2
+      },
+      {
+        "name": "away_team_id",
+        "label": "away team ID",
+        "type": "query",
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "football-rest"
+        },
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false,
+        "query": {
+          "refId": "variable",
+          "queryType": "infinity",
+          "infinityQuery": {
+            "refId": "A",
+            "type": "json",
+            "source": "url",
+            "format": "table",
+            "parser": "backend",
+            "url": "http://api:8000/api/simulations?simulation_id=${simulation_id}",
+            "url_options": {
+              "method": "GET"
+            },
+            "root_selector": "[$[simulation_id = '${simulation_id}']]",
+            "columns": [
+              {
+                "selector": "away_team_id",
+                "text": "away_team_id",
+                "type": "string"
+              }
+            ],
+            "filters": []
+          }
+        },
+        "options": [],
+        "current": {},
+        "hide": 2
       }
     ]
   },
   "panels": [
     {
       "id": 1,
-      "title": "Fictional match · score and clock",
-      "type": "table",
-      "datasource": {
-        "type": "yesoreyeram-infinity-datasource",
-        "uid": "football-rest"
-      },
+      "title": "SYNTHETIC / SIMULATED — never official results",
+      "type": "text",
       "gridPos": {
         "x": 0,
         "y": 0,
         "w": 24,
-        "h": 8
+        "h": 4
       },
-      "targets": [
-        {
-          "refId": "A",
-          "type": "json",
-          "source": "url",
-          "format": "table",
-          "parser": "backend",
-          "url": "http://api:8000/api/simulations?simulation_id=${simulation_id}",
-          "url_options": {
-            "method": "GET"
-          },
-          "root_selector": "",
-          "columns": [
-            {
-              "selector": "simulation_id",
-              "text": "simulation id",
-              "type": "string"
-            },
-            {
-              "selector": "home_team_id",
-              "text": "home team id",
-              "type": "number"
-            },
-            {
-              "selector": "home_score",
-              "text": "home score",
-              "type": "number"
-            },
-            {
-              "selector": "away_score",
-              "text": "away score",
-              "type": "number"
-            },
-            {
-              "selector": "away_team_id",
-              "text": "away team id",
-              "type": "number"
-            },
-            {
-              "selector": "minute",
-              "text": "minute",
-              "type": "number"
-            }
-          ],
-          "filters": []
-        }
-      ]
+      "options": {
+        "mode": "markdown",
+        "content": "**Fictional match generated for the Kafka → Spark → MongoDB demonstration.** Select a simulation above. Panels refresh every **5 seconds**, after Spark publishes a batch; match minute is a simulated clock.\n\n**No data?** Before the first simulation this is expected. Start the stream and producer, wait for the first batch, then **reload this page** to discover new IDs. Team names require the historical batch. Totals below combine both teams; the API does not expose per-team shot/pass/foul totals. A stopped producer leaves the last published values visible."
+      }
     },
     {
       "id": 2,
-      "title": "Match totals · processed Kafka events",
+      "title": "SYNTHETIC | home team",
       "type": "table",
+      "description": "Historical name lookup for the simulated participant. No name before the historical batch; IDs remain in match details.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "football-rest"
       },
       "gridPos": {
         "x": 0,
-        "y": 8,
-        "w": 24,
-        "h": 8
+        "y": 4,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/historical/teams?limit=500",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "[$[$string(team_id) = '${home_team_id}']]",
+          "columns": [
+            {
+              "selector": "name",
+              "text": "Team",
+              "type": "string"
+            },
+            {
+              "selector": "team_id",
+              "text": "Team ID",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "Not available"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 3,
+      "title": "SYNTHETIC | home goals / away goals",
+      "type": "stat",
+      "description": "",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 4,
+        "w": 12,
+        "h": 5
       },
       "targets": [
         {
@@ -137,37 +254,409 @@
           "url_options": {
             "method": "GET"
           },
-          "root_selector": "",
+          "root_selector": "[$[simulation_id = '${simulation_id}']]",
           "columns": [
             {
-              "selector": "events",
-              "text": "events",
+              "selector": "home_score",
+              "text": "Home goals",
               "type": "number"
             },
             {
-              "selector": "shots",
-              "text": "shots",
-              "type": "number"
-            },
-            {
-              "selector": "pass_attempts",
-              "text": "pass attempts",
-              "type": "number"
-            },
-            {
-              "selector": "completed_passes",
-              "text": "completed passes",
-              "type": "number"
-            },
-            {
-              "selector": "fouls",
-              "text": "fouls",
+              "selector": "away_score",
+              "text": "Away goals",
               "type": "number"
             }
           ],
           "filters": []
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "Not available"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "id": 4,
+      "title": "SYNTHETIC | away team",
+      "type": "table",
+      "description": "Name lookup uses the same published historical team list as the home panel.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 4,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/historical/teams?limit=500",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "[$[$string(team_id) = '${away_team_id}']]",
+          "columns": [
+            {
+              "selector": "name",
+              "text": "Team",
+              "type": "string"
+            },
+            {
+              "selector": "team_id",
+              "text": "Team ID",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "Not available"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 5,
+      "title": "SYNTHETIC | match minute",
+      "type": "stat",
+      "description": "Maximum accepted match minute (0–90), not elapsed wall-clock time.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/simulations?simulation_id=${simulation_id}",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "[$[simulation_id = '${simulation_id}']]",
+          "columns": [
+            {
+              "selector": "minute",
+              "text": "Simulated minute",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "Not available"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "id": 6,
+      "title": "SYNTHETIC | processed events",
+      "type": "stat",
+      "description": "Wait for Spark micro-batches. Retried events must not increase this count.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 9,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/simulations?simulation_id=${simulation_id}",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "[$[simulation_id = '${simulation_id}']]",
+          "columns": [
+            {
+              "selector": "events",
+              "text": "Unique processed events",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "Not available"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "id": 7,
+      "title": "SYNTHETIC | shots and fouls (both teams)",
+      "type": "stat",
+      "description": "",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 9,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/simulations?simulation_id=${simulation_id}",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "[$[simulation_id = '${simulation_id}']]",
+          "columns": [
+            {
+              "selector": "shots",
+              "text": "Shots",
+              "type": "number"
+            },
+            {
+              "selector": "fouls",
+              "text": "Fouls",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "Not available"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "id": 8,
+      "title": "SYNTHETIC | passes (both teams)",
+      "type": "stat",
+      "description": "",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/simulations?simulation_id=${simulation_id}",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "[$[simulation_id = '${simulation_id}']]",
+          "columns": [
+            {
+              "selector": "completed_passes",
+              "text": "Completed passes",
+              "type": "number"
+            },
+            {
+              "selector": "pass_attempts",
+              "text": "Attempted passes",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "Not available"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "id": 9,
+      "title": "SYNTHETIC | selected record and participant IDs",
+      "type": "table",
+      "description": "Compare this exact simulation ID with /api/simulations/{simulation_id}. No cumulative trend is inferred from paginated events.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/simulations?simulation_id=${simulation_id}",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "[$[simulation_id = '${simulation_id}']]",
+          "columns": [
+            {
+              "selector": "simulation_id",
+              "text": "Simulation ID",
+              "type": "string"
+            },
+            {
+              "selector": "home_team_id",
+              "text": "Home team ID",
+              "type": "number"
+            },
+            {
+              "selector": "away_team_id",
+              "text": "Away team ID",
+              "type": "number"
+            },
+            {
+              "selector": "minute",
+              "text": "Simulated minute",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "Not available"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
     }
   ]
 }
