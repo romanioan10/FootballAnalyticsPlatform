@@ -101,3 +101,11 @@ Use the existing `/api/historical/teams` response for the team selector. Substit
 | Recent form | `/teams/{team_id}/form?window=5`: `form`, `matches_played`, `points`, W/D/L totals; `matches` contains the selected fixtures |
 
 Endpoint paths in this table are relative to `/api/historical`. The history route returns an array; form returns an object. Both cover official fixture results across the season, independently of detailed-event coverage. The historical dashboard remains Yasmine's integration work.
+
+## Grafana history and form follow-up — 2026-12-12
+
+Added provisioned recent-form, chronological match-history and cumulative season points/goals panels. Team selection, an inclusive ISO cutoff date and 1/3/5/10-match windows use the existing API. Full-season and event-sample panels retain their original scope. The chart uses the actual 2015/16 season range and UTC fixture timestamps, never the current clock. Tables now explicitly preserve declared column order.
+
+PowerShell verifier unit checks (including correct/wrong UTC timestamps) and static checks passed. Live Infinity verification exited 0 for all 19 data-panel targets and four query variables; the two new controls are textbox/custom variables. The verifier also compared another team, inclusive 2016-01-17 cutoff, windows 1/10 and a pre-season empty state. Evidence: ignored `data/history_form_grafana.log`.
+
+Chrome at 1536×816 displayed Real Madrid through 2016-01-17 with five-match form `WWDWW`, 13 points and 25/6 goals, a populated stepped cumulative chart, and an ordered fixture table. API returned the same form. This is agent-executed UI evidence, not joint student sign-off. Historical KPI font sizing, independent player selection and fresh-machine reproduction remain open.

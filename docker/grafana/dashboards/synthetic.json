@@ -3,7 +3,7 @@
   "title": "Synthetic Match Monitor",
   "description": "Deliverable 3 | FastAPI REST views | StatsBomb 11/27",
   "schemaVersion": 39,
-  "version": 4,
+  "version": 5,
   "editable": false,
   "timezone": "browser",
   "tags": [
@@ -223,6 +223,17 @@
         },
         "overrides": []
       },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Team": 0,
+              "Team ID": 1
+            }
+          }
+        }
+      ],
       "options": {
         "showHeader": true,
         "cellHeight": "sm"
@@ -342,6 +353,17 @@
         },
         "overrides": []
       },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Team": 0,
+              "Team ID": 1
+            }
+          }
+        }
+      ],
       "options": {
         "showHeader": true,
         "cellHeight": "sm"
@@ -653,6 +675,19 @@
         },
         "overrides": []
       },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Simulation ID": 0,
+              "Home team ID": 1,
+              "Away team ID": 2,
+              "Simulated minute": 3
+            }
+          }
+        }
+      ],
       "options": {
         "showHeader": true,
         "cellHeight": "sm"

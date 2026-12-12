@@ -17,7 +17,7 @@ $dashboards = @('historical', 'synthetic') | ForEach-Object {
 foreach ($dash in $dashboards) {
     $names = @($dash.templating.list.name)
     Assert (@($dash.panels.id | Sort-Object -Unique).Count -eq $dash.panels.Count) "Duplicate panel IDs: $($dash.uid)"
-    $targets = @($dash.panels | Where-Object type -ne 'text' | ForEach-Object { $_.targets }) + @($dash.templating.list | ForEach-Object { $_.query.infinityQuery })
+    $targets = @($dash.panels | Where-Object type -ne 'text' | ForEach-Object { $_.targets }) + @($dash.templating.list | Where-Object type -eq 'query' | ForEach-Object { $_.query.infinityQuery })
     foreach ($q in $targets) {
         Assert ($q.parser -eq 'backend' -and $q.type -eq 'json' -and $q.source -eq 'url') 'Expected backend REST JSON query'
         Assert ($q.url.StartsWith('http://api:8000/api/')) "Container URL must use api:8000: $($q.url)"
@@ -93,6 +93,11 @@ function Compare-Rows($Actual, $Expected, $Columns, $Context) {
             if ($null -eq $wanted) { Assert ($null -eq $got) "$Context must preserve null for $($c.selector)" }
             elseif ($c.type -eq 'number') {
                 Assert ($null -ne $got -and [math]::Abs([double]$got - [double]$wanted) -lt 0.00001) "$Context $($c.selector): $got vs REST $wanted"
+            } elseif ($c.type -eq 'timestamp') {
+                $epoch = ([DateTimeOffset]::ParseExact([string]$wanted, 'yyyy-MM-dd',
+                    [Globalization.CultureInfo]::InvariantCulture,
+                    [Globalization.DateTimeStyles]::AssumeUniversal)).ToUnixTimeMilliseconds()
+                Assert ($null -ne $got -and [long]$got -eq $epoch) "$Context timestamp: $got vs UTC $wanted"
             } else { Assert ([string]$got -ceq [string]$wanted) "$Context $($c.selector): $got vs REST $wanted" }
         }
     }
@@ -101,14 +106,14 @@ $teams = Invoke-RestMethod "$ApiUrl/api/historical/teams?limit=500"
 $teams = @($teams)
 $overview = Invoke-RestMethod "$ApiUrl/api/historical/overview"
 $simulation = Invoke-RestMethod "$ApiUrl/api/simulations/$SimulationId"
-$vars = @{ simulation_id = $SimulationId; team_id = '220';
+$vars = @{ simulation_id = $SimulationId; team_id = '220'; as_of = '2016-06-01'; form_window = '5';
     home_team_id = [string]$simulation.home_team_id; away_team_id = [string]$simulation.away_team_id }
 $known = Invoke-RestMethod "$ApiUrl/api/historical/teams/220"
 Assert ($known.matches_played -eq 38 -and $known.wins -eq 28 -and $known.draws -eq 6 -and $known.losses -eq 4 -and $known.points -eq 90) 'Real Madrid historical reference failed'
 foreach ($disk in $dashboards) {
     $live = (Invoke-RestMethod "$GrafanaUrl/api/dashboards/uid/$($disk.uid)").dashboard
     Assert ($live.title -eq $disk.title -and $live.panels.Count -eq $disk.panels.Count) 'Provisioned dashboard differs from disk'
-    foreach ($v in $live.templating.list) {
+    foreach ($v in $live.templating.list | Where-Object type -eq 'query') {
         $rows = @(Query-Infinity $v.query.infinityQuery $vars)
         if ($v.name -eq 'team_id') {
             Assert (@($rows | Where-Object { $_.__value -eq '220' -and $_.__text -eq 'Real Madrid' }).Count -eq 1) 'Team variable text/value mapping failed'
@@ -128,7 +133,7 @@ foreach ($disk in $dashboards) {
                 { $_ -in 4,5 } { $expected = @($teams | Where-Object team_id -eq 220) }
                 6 { $expected = @($teams | Where-Object event_matches -gt 0 | Sort-Object @{Expression='shots';Descending=$true},team_id | Select-Object -First 10) }
                 7 { $expected = @($teams | Where-Object pass_attempts -gt 0 | Sort-Object @{Expression='pass_completion_pct';Descending=$true},team_id | Select-Object -First 10) }
-                { $_ -in 8,9 } {
+                { $_ -in 8,9,10,11,12 } {
                     $url = (Expand-Query $q $vars).url.Replace('http://api:8000', $ApiUrl)
                     $expected = Invoke-RestMethod $url
                     $expected = @($expected)
@@ -158,14 +163,26 @@ foreach ($disk in $dashboards) {
 $other = $teams | Where-Object { $_.event_matches -eq 0 } | Select-Object -First 1
 if (!$other) { $other = $teams | Where-Object team_id -ne 220 | Select-Object -First 1 }
 $vars.team_id = [string]$other.team_id
-foreach ($p in $dashboards[0].panels | Where-Object { $_.id -in 4,5,8,9 }) {
+foreach ($p in $dashboards[0].panels | Where-Object { $_.id -in 4,5,8,9,10,11,12 }) {
     $expected = @($other)
-    if ($p.id -in 8,9) {
+    if ($p.id -in 8,9,10,11,12) {
         $expected = Invoke-RestMethod ((Expand-Query $p.targets[0] $vars).url.Replace('http://api:8000', $ApiUrl))
         $expected = @($expected)
     }
     Compare-Rows @(Query-Infinity $p.targets[0] $vars) $expected $p.targets[0].columns "Second team $($other.team_id)/$($p.id)"
 }
+# Verify an inclusive mid-season cutoff, short and long windows, and a pre-season empty state.
+$vars.team_id = '220'
+foreach ($case in @(@{ date='2016-01-17'; window='1' }, @{ date='2016-01-17'; window='10' },
+                    @{ date='2015-01-01'; window='5' })) {
+    $vars.as_of = $case.date; $vars.form_window = $case.window
+    foreach ($p in $dashboards[0].panels | Where-Object { $_.id -in 10,11,12 }) {
+        $url = (Expand-Query $p.targets[0] $vars).url.Replace('http://api:8000', $ApiUrl)
+        $expected = Invoke-RestMethod $url
+        Compare-Rows @(Query-Infinity $p.targets[0] $vars) @($expected) $p.targets[0].columns "History cutoff $($case.date)/$($p.id)"
+    }
+}
+Write-Output 'LIVE OK: history/form team filter, inclusive cutoff, windows 1/10 and pre-season empty state'
 # An unknown list selection must produce no rows, not a 404 or all simulations.
 $vars.simulation_id = 'grafana-missing-' + [guid]::NewGuid().ToString('N')
 $eventQuery = ($dashboards[1].panels | Where-Object id -eq 6).targets[0]
