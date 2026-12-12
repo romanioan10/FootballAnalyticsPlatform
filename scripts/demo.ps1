@@ -1,6 +1,7 @@
-param([switch]$Offline, [string]$SimulationId = ("demo-" + [guid]::NewGuid().ToString("N").Substring(0,8)))
+param([switch]$Offline, [string]$SimulationId = ("demo-" + [guid]::NewGuid().ToString("N").Substring(0,8)),
+    [ValidateRange(1,380)][int]$HistoricalMatches = 3)
 . "$PSScriptRoot/common.ps1"
-$ingestArgs = @('run','--rm','jobs','python','-m','football.ingest')
+$ingestArgs = @('run','--rm','jobs','python','-m','football.ingest','--limit',[string]$HistoricalMatches)
 if ($Offline) { $ingestArgs += '--offline' }
 Invoke-Compose @ingestArgs
 Invoke-Compose run --rm batch
