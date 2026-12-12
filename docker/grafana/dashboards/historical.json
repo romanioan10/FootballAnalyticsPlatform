@@ -3,7 +3,7 @@
   "title": "Historical La Liga 2015/16",
   "description": "Deliverable 3 | FastAPI REST views | StatsBomb 11/27",
   "schemaVersion": 39,
-  "version": 5,
+  "version": 6,
   "editable": false,
   "timezone": "browser",
   "tags": [
@@ -86,6 +86,54 @@
         "sort": 1
       },
       {
+        "name": "player_id",
+        "label": "Player (processed sample)",
+        "type": "query",
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "football-rest"
+        },
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false,
+        "query": {
+          "refId": "variable",
+          "queryType": "infinity",
+          "infinityQuery": {
+            "refId": "A",
+            "type": "json",
+            "source": "url",
+            "format": "table",
+            "parser": "backend",
+            "url": "http://api:8000/api/historical/players?team_id=${team_id}&limit=500",
+            "url_options": {
+              "method": "GET"
+            },
+            "root_selector": "$append([{\"__text\": $count($) > 0 ? \"Choose a player\" : \"No processed players for this team\", \"__value\": \"none\"}], $.{\"__text\": (name ? name : \"Unknown name\") & \" (#\" & $string(player_id) & \")\", \"__value\": $string(player_id)})",
+            "columns": [
+              {
+                "selector": "__text",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "__value",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "filters": []
+          }
+        },
+        "options": [],
+        "current": {
+          "text": "Choose a player",
+          "value": "none"
+        },
+        "sort": 1,
+        "allowCustomValue": false
+      },
+      {
         "name": "as_of",
         "label": "Through date (YYYY-MM-DD, inclusive)",
         "type": "textbox",
@@ -141,27 +189,27 @@
         "x": 0,
         "y": 0,
         "w": 24,
-        "h": 4
+        "h": 6
       },
       "options": {
         "mode": "markdown",
-        "content": "**REAL HISTORICAL DATA — La Liga 2015/16.** Season results use StatsBomb fixtures, cross-checked with Football-Data.co.uk. Event/player metrics cover only processed fixtures; unequal coverage makes raw totals unsuitable as full-season rankings. **Not available** means unobserved, never zero.\n\nThe selector filters the team detail and player panels; league comparisons stay visible. Points ties use team ID, not official head-to-head tiebreakers. If empty, run ingestion and batch, then reload. Credits: StatsBomb Open Data / Football-Data.co.uk."
+        "content": "**REAL HISTORICAL DATA — La Liga 2015/16.** Official fixtures are cross-checked with Football-Data.co.uk. Event/player statistics cover processed fixtures only, with unequal coverage. **Not available** means unobserved, never zero.\n\nChoose a team, then search the player dropdown by name or ID. No players means no processed player events for that team. Cutoff/window controls apply to history/form only; season totals and sample rankings retain their scope. Points ties use team ID, not official tiebreakers. Empty after setup? Run ingestion/batch and reload. Credits: StatsBomb Open Data / Football-Data.co.uk."
       }
     },
     {
       "id": 2,
-      "title": "Season and processed-sample KPIs",
+      "title": "Season | fixtures",
       "type": "stat",
-      "description": "Fixtures/goals cover the season; event fixtures and events cover only the processed sample. Missing batch data is not zero.",
+      "description": "Complete season fixture metadata. Missing batch data is not zero.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "football-rest"
       },
       "gridPos": {
         "x": 0,
-        "y": 4,
-        "w": 24,
-        "h": 4
+        "y": 6,
+        "w": 6,
+        "h": 5
       },
       "targets": [
         {
@@ -179,21 +227,6 @@
             {
               "selector": "metadata_matches",
               "text": "Season fixtures",
-              "type": "number"
-            },
-            {
-              "selector": "league_goals",
-              "text": "Season goals",
-              "type": "number"
-            },
-            {
-              "selector": "selected_matches",
-              "text": "Event fixtures covered",
-              "type": "number"
-            },
-            {
-              "selector": "events",
-              "text": "Sample events",
               "type": "number"
             }
           ],
@@ -218,8 +251,12 @@
         },
         "colorMode": "none",
         "graphMode": "none",
-        "textMode": "auto",
-        "orientation": "horizontal"
+        "textMode": "value",
+        "orientation": "horizontal",
+        "wideLayout": false,
+        "text": {
+          "valueSize": 42
+        }
       }
     },
     {
@@ -233,7 +270,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 34,
+        "y": 40,
         "w": 24,
         "h": 10
       },
@@ -303,7 +340,10 @@
         "defaults": {
           "unit": "none",
           "decimals": 0,
-          "noValue": "Not available"
+          "noValue": "Not available",
+          "custom": {
+            "minWidth": 70
+          }
         },
         "overrides": []
       },
@@ -341,9 +381,9 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 44,
+        "y": 50,
         "w": 12,
-        "h": 5
+        "h": 4
       },
       "targets": [
         {
@@ -411,7 +451,10 @@
         "defaults": {
           "unit": "none",
           "decimals": 0,
-          "noValue": "Not available"
+          "noValue": "Not available",
+          "custom": {
+            "minWidth": 70
+          }
         },
         "overrides": []
       },
@@ -449,9 +492,9 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 44,
+        "y": 50,
         "w": 12,
-        "h": 5
+        "h": 4
       },
       "targets": [
         {
@@ -504,7 +547,10 @@
         "defaults": {
           "unit": "none",
           "decimals": 0,
-          "noValue": "Not available"
+          "noValue": "Not available",
+          "custom": {
+            "minWidth": 70
+          }
         },
         "overrides": [
           {
@@ -564,7 +610,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 49,
+        "y": 54,
         "w": 12,
         "h": 9
       },
@@ -623,7 +669,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 49,
+        "y": 54,
         "w": 12,
         "h": 9
       },
@@ -707,7 +753,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 58,
+        "y": 63,
         "w": 12,
         "h": 9
       },
@@ -757,7 +803,10 @@
         "defaults": {
           "unit": "none",
           "decimals": 0,
-          "noValue": "Not available"
+          "noValue": "Not available",
+          "custom": {
+            "minWidth": 70
+          }
         },
         "overrides": []
       },
@@ -791,7 +840,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 58,
+        "y": 63,
         "w": 12,
         "h": 9
       },
@@ -836,7 +885,10 @@
         "defaults": {
           "unit": "none",
           "decimals": 0,
-          "noValue": "Not available"
+          "noValue": "Not available",
+          "custom": {
+            "minWidth": 70
+          }
         },
         "overrides": []
       },
@@ -869,9 +921,9 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 8,
+        "y": 15,
         "w": 24,
-        "h": 5
+        "h": 4
       },
       "targets": [
         {
@@ -944,7 +996,10 @@
         "defaults": {
           "unit": "none",
           "decimals": 0,
-          "noValue": "Not available"
+          "noValue": "Not available",
+          "custom": {
+            "minWidth": 70
+          }
         },
         "overrides": []
       },
@@ -983,7 +1038,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 22,
+        "y": 28,
         "w": 24,
         "h": 12
       },
@@ -1053,7 +1108,10 @@
         "defaults": {
           "unit": "none",
           "decimals": 0,
-          "noValue": "Not available"
+          "noValue": "Not available",
+          "custom": {
+            "minWidth": 70
+          }
         },
         "overrides": []
       },
@@ -1091,7 +1149,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 13,
+        "y": 19,
         "w": 24,
         "h": 9
       },
@@ -1156,6 +1214,319 @@
         },
         "tooltip": {
           "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "title": "Selected player | processed-sample statistics",
+      "type": "table",
+      "description": "Choose a player from the current team above. Empty/stale selections or teams without processed player events show no rows, not invented zeros. Sample-wide totals are independent of the history cutoff. Missing names retain their IDs; completion is unavailable with zero attempts.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 24,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/historical/players?team_id=${team_id}&limit=500",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "$append($[$string(player_id) = '${player_id}'].$merge([$, {\"pass_completion_pct\": pass_attempts > 0 ? 100 * completed_passes / pass_attempts : null}]), [])",
+          "columns": [
+            {
+              "selector": "name",
+              "text": "Player",
+              "type": "string"
+            },
+            {
+              "selector": "player_id",
+              "text": "Player ID",
+              "type": "number"
+            },
+            {
+              "selector": "team_id",
+              "text": "Team ID",
+              "type": "number"
+            },
+            {
+              "selector": "shots",
+              "text": "Shots",
+              "type": "number"
+            },
+            {
+              "selector": "pass_attempts",
+              "text": "Attempted passes",
+              "type": "number"
+            },
+            {
+              "selector": "completed_passes",
+              "text": "Completed passes",
+              "type": "number"
+            },
+            {
+              "selector": "pass_completion_pct",
+              "text": "Pass completion",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "Not available",
+          "custom": {
+            "minWidth": 70
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pass completion"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Player": 0,
+              "Player ID": 1,
+              "Team ID": 2,
+              "Shots": 3,
+              "Attempted passes": 4,
+              "Completed passes": 5,
+              "Pass completion": 6
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 14,
+      "title": "Season | goals",
+      "type": "stat",
+      "description": "Official goals across the complete fixture metadata.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 6,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/historical/overview",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "$type($) = 'object' ? [$] : []",
+          "columns": [
+            {
+              "selector": "league_goals",
+              "text": "Season goals",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "Not available"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "horizontal",
+        "wideLayout": false,
+        "text": {
+          "valueSize": 42
+        }
+      }
+    },
+    {
+      "id": 15,
+      "title": "Sample | fixtures covered",
+      "type": "stat",
+      "description": "Detailed events from the processed sample, not the full season.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 6,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/historical/overview",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "$type($) = 'object' ? [$] : []",
+          "columns": [
+            {
+              "selector": "selected_matches",
+              "text": "Event fixtures covered",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "Not available"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "horizontal",
+        "wideLayout": false,
+        "text": {
+          "valueSize": 42
+        }
+      }
+    },
+    {
+      "id": 16,
+      "title": "Sample | events",
+      "type": "stat",
+      "description": "Detailed events from the processed sample, not the full season.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 6,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/historical/overview",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "$type($) = 'object' ? [$] : []",
+          "columns": [
+            {
+              "selector": "events",
+              "text": "Sample events",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "Not available"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "horizontal",
+        "wideLayout": false,
+        "text": {
+          "valueSize": 42
         }
       }
     }

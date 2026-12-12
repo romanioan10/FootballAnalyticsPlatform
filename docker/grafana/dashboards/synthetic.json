@@ -3,7 +3,7 @@
   "title": "Synthetic Match Monitor",
   "description": "Deliverable 3 | FastAPI REST views | StatsBomb 11/27",
   "schemaVersion": 39,
-  "version": 5,
+  "version": 6,
   "editable": false,
   "timezone": "browser",
   "tags": [
@@ -219,7 +219,10 @@
         "defaults": {
           "unit": "none",
           "decimals": 0,
-          "noValue": "Not available"
+          "noValue": "Not available",
+          "custom": {
+            "minWidth": 70
+          }
         },
         "overrides": []
       },
@@ -349,7 +352,10 @@
         "defaults": {
           "unit": "none",
           "decimals": 0,
-          "noValue": "Not available"
+          "noValue": "Not available",
+          "custom": {
+            "minWidth": 70
+          }
         },
         "overrides": []
       },
@@ -671,7 +677,10 @@
         "defaults": {
           "unit": "none",
           "decimals": 0,
-          "noValue": "Not available"
+          "noValue": "Not available",
+          "custom": {
+            "minWidth": 70
+          }
         },
         "overrides": []
       },
