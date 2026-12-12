@@ -22,6 +22,7 @@ foreach ($dash in $dashboards) {
         Assert ($q.parser -eq 'backend' -and $q.type -eq 'json' -and $q.source -eq 'url') 'Expected backend REST JSON query'
         Assert ($q.url.StartsWith('http://api:8000/api/')) "Container URL must use api:8000: $($q.url)"
         Assert ($q.columns.Count -gt 0) "Missing explicit response columns: $($q.url)"
+        Assert ($q.root_selector -notmatch '^\[\$\[') 'Nested JSONata row wrappers yield empty frames in Infinity 4.1.8; use $append(..., [])'
         foreach ($match in [regex]::Matches(($q | ConvertTo-Json -Depth 20), '\$\{([^}:]+)(?::[^}]+)?\}')) {
             Assert ($names -contains $match.Groups[1].Value) "Unbound variable: $match"
         }
@@ -29,6 +30,7 @@ foreach ($dash in $dashboards) {
     foreach ($p in $dash.panels | Where-Object type -ne 'text') {
         Assert ($p.datasource.uid -eq 'football-rest' -and $p.datasource.type -eq $plugin) 'Wrong panel datasource'
         Assert ($p.gridPos.x + $p.gridPos.w -le 24) 'Panel exceeds grid width'
+        Assert ($p.fieldConfig.defaults.unit -eq 'none') 'Counts and IDs must retain exact values; use field overrides for percentages'
     }
     for ($i = 0; $i -lt $dash.panels.Count; $i++) {
         for ($j = $i + 1; $j -lt $dash.panels.Count; $j++) {

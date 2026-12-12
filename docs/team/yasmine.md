@@ -1,5 +1,9 @@
 # Yasmine — Grafana dashboards and REST integration
 
+## Petri integration follow-up, 2026-12-12
+
+At Gabi's request, the Petri acceptance work ran the previously pending live verifier. It found nested row-array wrappers yielding empty frames for valid selected teams/simulations. The generator now uses `$append(..., [])` to preserve zero/one/many rows. Version 4 also retains exact counts/IDs instead of short-unit rounding, with percentage overrides preserved; static guards cover both corrections. All 16 live data-panel targets and four variable queries matched REST, including another team and empty/missing simulation selections, on the pinned Infinity 4.1.8 runtime. The actual Chrome count increased 90 → 180 → 300 without manual reload. This updates runtime evidence, not the historical record of Yasmine's original session below. [Petri's note](petri.md) records exact limits and remaining joint UX findings. Yasmine's personal review/sign-off is still pending.
+
 Branch: `feature/grafana`. Verification date: 2026-12-09. FastAPI remains the only serving API. No API contracts, processing jobs or frontend application were changed.
 
 ## Status and observed evidence
