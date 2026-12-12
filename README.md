@@ -129,6 +129,14 @@ Inspect data/raw, data/manifest.json, data/selection.json, data/validation.json,
 
 ## Historical team history and form
 
+Review the preserved source quality without downloading or changing raw data:
+
+```powershell
+docker compose run --rm jobs python -m football.quality --compare-mongo
+```
+
+Build the jobs image after code changes and run ingestion/batch first. Omit `--compare-mongo` for source-only checks. JSON and Markdown reports are written under `data/`; failures return a nonzero exit code and coverage/provenance warnings remain explicit. See [data sources and quality rules](docs/DATA_SOURCES.md).
+
 After rebuilding the application and Spark images and running the offline ingestion/batch stages, inspect these routes in `/docs` or PowerShell:
 
 ```powershell
