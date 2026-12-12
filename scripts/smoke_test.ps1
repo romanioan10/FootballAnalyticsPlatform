@@ -65,4 +65,5 @@ foreach ($metric in $expected.Keys) {
 }
 # Read all three stores, including the archive that a REST-only smoke cannot validate.
 Invoke-Compose run --rm batch python -m football.verify_simulation --simulation-id $SimulationId --expected-count $Count
+Invoke-Compose run --rm --no-deps jobs python -m football.mongo_schema
 $summary | ConvertTo-Json
