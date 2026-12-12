@@ -1,0 +1,343 @@
+{
+  "run_id": "sample-6b9fa721",
+  "status": "pass",
+  "selection_method": "Pinned metadata order prefix; not random or balanced",
+  "docker_vm_memory_bytes": 3020152832,
+  "docker_cpus": 8,
+  "spark_master": "local[2]",
+  "driver_memory": "768m",
+  "stream_paused_during_benchmarks": true,
+  "memory_measurement": "Fresh-container cgroup memory.peak includes child JVM and charged page cache; max was unlimited within Docker VM",
+  "runs": [
+    {
+      "matches": 3,
+      "selected_ids": [
+        3825739,
+        3825848,
+        3825895
+      ],
+      "generation": "7d13e6b936c8d43de6ae6d8776e5b2d26c207c7083aac1a376dcdf7e47797e9d",
+      "events": 9687,
+      "source_bytes": 9336217,
+      "wall_seconds": 111.443,
+      "batch_seconds": 77.206,
+      "cgroup_peak_bytes": 948588544,
+      "memory_events": {
+        "low": "0",
+        "high": "0",
+        "max": "0",
+        "oom": "0",
+        "oom_kill": "0",
+        "oom_group_kill": "0"
+      },
+      "parquet": {
+        "matches": {
+          "rows": 380,
+          "columns": {
+            "match_id": "int",
+            "date": "date",
+            "home": "string",
+            "away": "string",
+            "home_id": "int",
+            "away_id": "int",
+            "hg": "int",
+            "ag": "int",
+            "join_status": "string",
+            "csv_hg": "int",
+            "csv_ag": "int",
+            "api_join_status": "string"
+          },
+          "spark_partitions": 1,
+          "files": 1,
+          "bytes": 8263,
+          "largest_file_bytes": 8263
+        },
+        "events": {
+          "rows": 9687,
+          "columns": {
+            "event_id": "string",
+            "match_id": "int",
+            "minute": "int",
+            "team_id": "int",
+            "player_id": "int",
+            "player": "string",
+            "kind": "string",
+            "complete": "boolean",
+            "goal": "boolean"
+          },
+          "spark_partitions": 1,
+          "files": 1,
+          "bytes": 382225,
+          "largest_file_bytes": 382225
+        }
+      }
+    },
+    {
+      "matches": 10,
+      "selected_ids": [
+        3825739,
+        3825848,
+        3825895,
+        3825894,
+        3825855,
+        3825908,
+        3825883,
+        3825900,
+        3825902,
+        3825876
+      ],
+      "generation": "1800ddaccab833cb2c36bea4c8513c8f115130f2ea8a83eccfc5911e0006ec6b",
+      "events": 33145,
+      "source_bytes": 29824986,
+      "wall_seconds": 98.859,
+      "batch_seconds": 68.995,
+      "cgroup_peak_bytes": 933433344,
+      "memory_events": {
+        "low": "0",
+        "high": "0",
+        "max": "0",
+        "oom": "0",
+        "oom_kill": "0",
+        "oom_group_kill": "0"
+      },
+      "parquet": {
+        "matches": {
+          "rows": 380,
+          "columns": {
+            "match_id": "int",
+            "date": "date",
+            "home": "string",
+            "away": "string",
+            "home_id": "int",
+            "away_id": "int",
+            "hg": "int",
+            "ag": "int",
+            "join_status": "string",
+            "csv_hg": "int",
+            "csv_ag": "int",
+            "api_join_status": "string"
+          },
+          "spark_partitions": 1,
+          "files": 1,
+          "bytes": 8263,
+          "largest_file_bytes": 8263
+        },
+        "events": {
+          "rows": 33145,
+          "columns": {
+            "event_id": "string",
+            "match_id": "int",
+            "minute": "int",
+            "team_id": "int",
+            "player_id": "int",
+            "player": "string",
+            "kind": "string",
+            "complete": "boolean",
+            "goal": "boolean"
+          },
+          "spark_partitions": 1,
+          "files": 1,
+          "bytes": 1291630,
+          "largest_file_bytes": 1291630
+        }
+      },
+      "independent_verification": {
+        "status": "pass",
+        "generation": "1800ddaccab833cb2c36bea4c8513c8f115130f2ea8a83eccfc5911e0006ec6b",
+        "selected_matches": 10,
+        "events": 33145,
+        "teams": 20,
+        "event_teams": 13,
+        "player_team_rows": 209,
+        "distinct_players": 209,
+        "quality_warnings": 3,
+        "source_csv": "football_data_co_uk/SP1.csv",
+        "checked_at": "2026-12-12T18:30:13.831288+00:00"
+      },
+      "ingest_wall_seconds": 23.835
+    },
+    {
+      "matches": 20,
+      "selected_ids": [
+        3825739,
+        3825848,
+        3825895,
+        3825894,
+        3825855,
+        3825908,
+        3825883,
+        3825900,
+        3825902,
+        3825876,
+        3825846,
+        3825869,
+        3825882,
+        3825849,
+        3825860,
+        3825847,
+        3825817,
+        3825778,
+        3825777,
+        3825740
+      ],
+      "generation": "63b0a43ce8d205672180e59f30d690e143147f6adc86da8ec1a0efc64b44059d",
+      "events": 67707,
+      "source_bytes": 59922089,
+      "wall_seconds": 102.545,
+      "batch_seconds": 75.529,
+      "cgroup_peak_bytes": 886108160,
+      "memory_events": {
+        "low": "0",
+        "high": "0",
+        "max": "0",
+        "oom": "0",
+        "oom_kill": "0",
+        "oom_group_kill": "0"
+      },
+      "parquet": {
+        "matches": {
+          "rows": 380,
+          "columns": {
+            "match_id": "int",
+            "date": "date",
+            "home": "string",
+            "away": "string",
+            "home_id": "int",
+            "away_id": "int",
+            "hg": "int",
+            "ag": "int",
+            "join_status": "string",
+            "csv_hg": "int",
+            "csv_ag": "int",
+            "api_join_status": "string"
+          },
+          "spark_partitions": 1,
+          "files": 1,
+          "bytes": 8263,
+          "largest_file_bytes": 8263
+        },
+        "events": {
+          "rows": 67707,
+          "columns": {
+            "event_id": "string",
+            "match_id": "int",
+            "minute": "int",
+            "team_id": "int",
+            "player_id": "int",
+            "player": "string",
+            "kind": "string",
+            "complete": "boolean",
+            "goal": "boolean"
+          },
+          "spark_partitions": 1,
+          "files": 1,
+          "bytes": 2654869,
+          "largest_file_bytes": 2654869
+        }
+      },
+      "independent_verification": {
+        "status": "pass",
+        "generation": "63b0a43ce8d205672180e59f30d690e143147f6adc86da8ec1a0efc64b44059d",
+        "selected_matches": 20,
+        "events": 67707,
+        "teams": 20,
+        "event_teams": 19,
+        "player_team_rows": 324,
+        "distinct_players": 324,
+        "quality_warnings": 3,
+        "source_csv": "football_data_co_uk/SP1.csv",
+        "checked_at": "2026-12-12T18:34:19.222538+00:00"
+      },
+      "ingest_wall_seconds": 32.827
+    }
+  ],
+  "baseline_raw_entries_preserved": 9,
+  "offline_twenty_match_cache_verified": true,
+  "publisher_csv": {
+    "url": "https://www.football-data.co.uk/mmz4281/1516/SP1.csv",
+    "sha256": "f8e59217c158bd1bac302bcfc8555b88661dfe065571809bf51c1df69753d977",
+    "mirror_sha256": "67723ba734cb77f5ade1c169e80ab1bface9a7e0e1765b621bbd95a15de6bc3a",
+    "byte_identical": false,
+    "normalized_result_rows": 380,
+    "publisher_only": 0,
+    "mirror_only": 0
+  },
+  "quality": {
+    "errors": 0,
+    "warnings": 3,
+    "counts": {
+      "events": 67707,
+      "valid_events": 67707,
+      "own_goal_records": 0,
+      "pass_attempts": 19371,
+      "completed_passes": 14723,
+      "shots": 490
+    },
+    "missing_fields": {
+      "player_id": 266
+    },
+    "findings": [
+      {
+        "level": "warning",
+        "code": "event_coverage",
+        "count": 1,
+        "examples": [
+          "Detailed selection covers 20 of 380 fixtures; no season-wide event claim"
+        ]
+      },
+      {
+        "level": "warning",
+        "code": "player_attribution",
+        "count": 1,
+        "examples": [
+          "Missing player fields (often team-level events): {'player_id': 266}"
+        ]
+      },
+      {
+        "level": "warning",
+        "code": "optional_api",
+        "count": 1,
+        "examples": [
+          "No authenticated historical API response in selection (offline); preserved CSV is the complementary source"
+        ]
+      }
+    ]
+  },
+  "calibration_probe": {
+    "status": "pass",
+    "simulation_id": "sample20-5e41fe33",
+    "seed": 7,
+    "count": 60,
+    "generation": "63b0a43ce8d205672180e59f30d690e143147f6adc86da8ec1a0efc64b44059d",
+    "calibration_sha256": "d84c48f00da1eba6c2c6b21dbd335dd6cfef1c798846b0dcc4dc523b1c6644aa",
+    "pooled": {
+      "weights": [
+        19371,
+        490,
+        613
+      ],
+      "completion": 0.7600536885034329,
+      "goal": 0.1326530612244898
+    },
+    "profile_team_ids": [
+      "1041",
+      "216",
+      "219",
+      "221",
+      "322"
+    ],
+    "profiles": 5,
+    "generated_sources": {
+      "StatsBomb team sample": 31,
+      "league fallback: pooled StatsBomb sample": 29
+    },
+    "events_sha256": "2a888b1e2016ad7e73422a1dc63db40a1d1435922df6cb038a3653baa7fe4da2"
+  },
+  "wire_prefix_matches_calibration": true,
+  "limitations": [
+    "Three single runs, not a scaling law or performance SLA",
+    "20/380 detailed fixtures; unequal coverage; Barcelona unobserved",
+    "No authenticated optional historical API",
+    "Full-season throughput/memory and distributed operation unmeasured"
+  ]
+}

@@ -1,8 +1,8 @@
 # Football Analytics Platform
 
-Team 1 – Stucanii · Deliverable 3, weeks 11–12. Historical La Liga results and event statistics are served alongside a separate monitor for fictional matches. This workspace has a verified three-match offline cache. On a fresh checkout, setup downloads a private copy from pinned source revisions. Raw datasets are excluded from Git and published image layers.
+Team 1 – Stucanii · Deliverable 3, weeks 11–12. Historical La Liga results and event statistics are served alongside a separate monitor for fictional matches. Fresh setup prepares a private three-match offline cache from pinned revisions. This workspace also completed a [measured twenty-match expansion](docs/LARGER_SAMPLE.md): 67,707 events and 324 player/team rows. Raw datasets are excluded from Git and published image layers.
 
-**Evidence from this workspace.** The source audit reconciled 380 of 380 fixture scores and inspected 9,687 events. Historical Spark/Parquet/Mongo/API verification passed, and Tudor recorded a streaming restart/recovery rehearsal. Maria's independent source review and Petri's functional checks are recorded in [D3 progress and test evidence](docs/D3_PROGRESS.md). Fresh-machine reproduction and joint student UX review remain pending.
+**Evidence from this workspace.** The current source audit reconciled 380 of 380 fixture scores and inspected 67,707 events across twenty detailed fixtures. Independent checks matched all team/player views in Mongo and REST; typed Parquet read-back, live Grafana and a recalibrated stream passed. Earlier recovery and contribution evidence remains in [D3 progress and test evidence](docs/D3_PROGRESS.md). Fresh-machine reproduction and joint student UX review remain pending.
 
 ## First run on Windows
 
@@ -103,6 +103,8 @@ For automated replay and persistence acceptance after setup and historical batch
 To audit MongoDB rules after upgrading, run `docker compose run --rm jobs python -m football.mongo_schema`. To install them on an existing stack, append `--apply`; this audits records first and refuses invalid data or different custom rules. Normal batch/stream startup installs its own validators automatically. Setup runs the real Mongo validation tests after Mongo is healthy. See [collection rules and limits](docs/CONTRACTS.md#mongo-and-recovery).
 
 ## Run individual stages
+
+The default demo still uses three historical fixtures. After preparing the larger cache, `scripts/demo.ps1 -Offline -HistoricalMatches 20` retains twenty. For measured 3/10/20 runs, source-to-API verification and calibration/replay boundaries, see [the larger-sample guide](docs/LARGER_SAMPLE.md).
 
 Use this route to present one layer at a time or isolate a failing stage. After step 2 above, run rows 1–3 for historical dashboards. Continue with rows 4–5 to show a live simulation. These Docker commands work in either shell.
 

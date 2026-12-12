@@ -1,5 +1,11 @@
 # Historical sources and quality evidence
 
+## Larger-sample follow-up, 2026-12-12
+
+The active local snapshot has expanded to 20 event/lineup pairs, 67,707 events, 19 event-covered teams and 324 player/team rows. Its 43-entry manifest and original sources passed quality checks with zero errors; all 20 teams and all player rows matched Mongo and REST independently. The direct publisher CSV was retrieved: all 380 parsed result rows agree with the mirror although their byte hashes differ. Current warnings are 20/380 coverage, 266 unattributed events and no optional authenticated API. [Measured runs and reproduction](LARGER_SAMPLE.md) · [machine evidence](evidence/larger-sample.json).
+
+The table and observations below retain the original three-match review; they are not current twenty-match coverage claims. The private bundled quick-start cache remains three matches.
+
 Verified 2026-12-12 from the private local cache on baseline `6463602`. Counts below are observations of that snapshot, not estimates of full event coverage.
 
 | Source | Preserved form and scope | Provenance |
