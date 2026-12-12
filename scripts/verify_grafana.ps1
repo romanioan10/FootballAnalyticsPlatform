@@ -102,11 +102,30 @@ function Compare-Rows($Actual, $Expected, $Columns, $Context) {
         }
     }
 }
+function Player-Options($Players) {
+    $label = if ($Players.Count -gt 0) { 'Choose a player' } else { 'No processed players for this team' }
+    [pscustomobject]@{__text=$label; __value='none'}
+    foreach ($row in $Players) {
+        $name = if ($row.name) { $row.name } else { 'Unknown name' }
+        [pscustomobject]@{__text=($name + ' (#' + $row.player_id + ')'); __value=[string]$row.player_id}
+    }
+}
+function Player-Stats($Players) {
+    foreach ($row in $Players) {
+        $result = $row | Select-Object *
+        $pct = if ($row.pass_attempts -gt 0) { 100.0 * $row.completed_passes / $row.pass_attempts } else { $null }
+        $result | Add-Member pass_completion_pct $pct
+        $result
+    }
+}
 $teams = Invoke-RestMethod "$ApiUrl/api/historical/teams?limit=500"
 $teams = @($teams)
 $overview = Invoke-RestMethod "$ApiUrl/api/historical/overview"
 $simulation = Invoke-RestMethod "$ApiUrl/api/simulations/$SimulationId"
+$samplePlayers = Invoke-RestMethod "$ApiUrl/api/historical/players?team_id=220&limit=500"
+Assert ($samplePlayers.Count -ge 2) 'Need two observed Real Madrid players for selector verification'
 $vars = @{ simulation_id = $SimulationId; team_id = '220'; as_of = '2016-06-01'; form_window = '5';
+    player_id = [string]$samplePlayers[0].player_id;
     home_team_id = [string]$simulation.home_team_id; away_team_id = [string]$simulation.away_team_id }
 $known = Invoke-RestMethod "$ApiUrl/api/historical/teams/220"
 Assert ($known.matches_played -eq 38 -and $known.wins -eq 28 -and $known.draws -eq 6 -and $known.losses -eq 4 -and $known.points -eq 90) 'Real Madrid historical reference failed'
@@ -117,6 +136,9 @@ foreach ($disk in $dashboards) {
         $rows = @(Query-Infinity $v.query.infinityQuery $vars)
         if ($v.name -eq 'team_id') {
             Assert (@($rows | Where-Object { $_.__value -eq '220' -and $_.__text -eq 'Real Madrid' }).Count -eq 1) 'Team variable text/value mapping failed'
+        } elseif ($v.name -eq 'player_id') {
+            Assert ($v.allowCustomValue -eq $false) 'Player selector must use actual options, not custom IDs'
+            Compare-Rows $rows @(Player-Options $samplePlayers) $v.query.infinityQuery.columns 'Player selector labels/IDs'
         } elseif ($v.name -eq 'simulation_id') {
             Assert (@($rows | Where-Object { $_.simulation_id -eq $SimulationId }).Count -eq 1) 'Simulation absent from selector (500-row cap)'
         } else {
@@ -128,7 +150,7 @@ foreach ($disk in $dashboards) {
         $expected = @()
         if ($disk.uid -eq 'liga-history') {
             switch ($p.id) {
-                2 { $expected = @($overview) }
+                { $_ -in 2,14,15,16 } { $expected = @($overview) }
                 3 { $expected = $teams }
                 { $_ -in 4,5 } { $expected = @($teams | Where-Object team_id -eq 220) }
                 6 { $expected = @($teams | Where-Object event_matches -gt 0 | Sort-Object @{Expression='shots';Descending=$true},team_id | Select-Object -First 10) }
@@ -138,6 +160,7 @@ foreach ($disk in $dashboards) {
                     $expected = Invoke-RestMethod $url
                     $expected = @($expected)
                 }
+                13 { $expected = @(Player-Stats @($samplePlayers | Where-Object player_id -eq $vars.player_id)) }
             }
         } else {
             if ($p.id -eq 2) { $expected = @($teams | Where-Object team_id -eq $simulation.home_team_id) }
@@ -183,6 +206,37 @@ foreach ($case in @(@{ date='2016-01-17'; window='1' }, @{ date='2016-01-17'; wi
     }
 }
 Write-Output 'LIVE OK: history/form team filter, inclusive cutoff, windows 1/10 and pre-season empty state'
+# Player options and detail values must follow the team, including stale and empty selections.
+$playerVariable = ($dashboards[0].templating.list | Where-Object name -eq 'player_id').query.infinityQuery
+$playerPanel = ($dashboards[0].panels | Where-Object id -eq 13).targets[0]
+$covered = $teams | Where-Object { $_.event_matches -gt 0 -and $_.team_id -ne 220 } | Select-Object -First 1
+Assert ($null -ne $covered) 'Need another covered team to verify player scoping'
+$otherPlayers = Invoke-RestMethod "$ApiUrl/api/historical/players?team_id=$($covered.team_id)&limit=500"
+Assert ($otherPlayers.Count -gt 0) 'Other covered team has no player reference'
+$stale = $samplePlayers | Where-Object { $_.player_id -notin $otherPlayers.player_id } | Select-Object -First 1
+Assert ($null -ne $stale) 'Need a player absent from the other team to check stale selection'
+foreach ($case in @(@{team='220'; ids=@([string]$samplePlayers[0].player_id, [string]$samplePlayers[1].player_id, 'none', '', '99999999')},
+                    @{team=[string]$covered.team_id; ids=@([string]$otherPlayers[0].player_id, [string]$stale.player_id)},
+                    @{team=[string]$other.team_id; ids=@('none', [string]$stale.player_id)})) {
+    $vars.team_id = $case.team
+    $reference = Invoke-RestMethod "$ApiUrl/api/historical/players?team_id=$($case.team)&limit=500"
+    Compare-Rows @(Query-Infinity $playerVariable $vars) @(Player-Options $reference) $playerVariable.columns "Team $($case.team) player options"
+    foreach ($pidValue in $case.ids) {
+        $vars.player_id = $pidValue
+        $expected = @(Player-Stats @($reference | Where-Object { [string]$_.player_id -ceq $pidValue }))
+        Compare-Rows @(Query-Infinity $playerPanel $vars) $expected $playerPanel.columns "Team $($case.team) / player $pidValue"
+    }
+}
+# Controlled inline frames exercise missing names and zero-attempt percentages without changing API/Mongo data.
+$controlled = '[{"name":null,"player_id":999999,"team_id":220,"shots":0,"pass_attempts":0,"completed_passes":0}]'
+$inlineOptions = $playerVariable | ConvertTo-Json -Depth 30 | ConvertFrom-Json
+$inlinePanel = $playerPanel | ConvertTo-Json -Depth 30 | ConvertFrom-Json
+foreach ($q in @($inlineOptions, $inlinePanel)) { $q.source='inline'; $q | Add-Member data $controlled }
+$vars.team_id='220'; $vars.player_id='999999'
+$controlledRows = $controlled | ConvertFrom-Json
+Compare-Rows @(Query-Infinity $inlineOptions $vars) @(Player-Options $controlledRows) $inlineOptions.columns 'Controlled missing-name selector'
+Compare-Rows @(Query-Infinity $inlinePanel $vars) @(Player-Stats $controlledRows) $inlinePanel.columns 'Controlled null completion, not zero'
+Write-Output 'LIVE OK: player labels/IDs, two players, another team, stale/missing/empty selections; controlled unnamed/zero-attempt cases'
 # An unknown list selection must produce no rows, not a 404 or all simulations.
 $vars.simulation_id = 'grafana-missing-' + [guid]::NewGuid().ToString('N')
 $eventQuery = ($dashboards[1].panels | Where-Object id -eq 6).targets[0]

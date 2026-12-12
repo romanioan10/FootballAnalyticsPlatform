@@ -15,3 +15,5 @@ Gabi also requested Petri's prompt. Codex mapped the lecturer/D2 requirements, a
 On 2026-12-12, Codex assisted Gabi with provisioned historical form/history/timeline panels, shared cutoff/window controls, table ordering and UTC-aware live verification. Actual browser and REST observations are recorded in team/gabi.md; no shared API/event contract changed.
 
 Codex also added MongoDB collection validators, preflight/audit commands, writer startup integration and isolated real-Mongo rejection tests at Gabi's request. The rules preserve existing data and application contracts; execution results and remaining validation boundaries are recorded in team/gabi.md.
+
+On 2026-12-12, Codex assisted Gabi with team-scoped player search/detail, exact readable KPI cards, table/banner sizing and real Grafana/browser verification. It used the existing REST API without backend/data changes. Live and controlled-inline test modes and remaining human checks are distinguished in team/yasmine.md.
