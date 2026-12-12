@@ -2,7 +2,7 @@
 
 Team 1 – Stucanii · Deliverable 3, weeks 11–12. Historical La Liga results and event statistics are served alongside a separate monitor for fictional matches. This workspace has a verified three-match offline cache. On a fresh checkout, setup downloads a private copy from pinned source revisions. Raw datasets are excluded from Git and published image layers.
 
-**Evidence from this workspace.** The source audit reconciled 380 of 380 fixture scores and inspected 9,687 events. Historical Spark/Parquet/Mongo/API verification passed, and Tudor recorded a streaming restart/recovery rehearsal. Dashboard GUI and fresh-machine checks remain pending. See [D3 progress and test evidence](docs/D3_PROGRESS.md).
+**Evidence from this workspace.** The source audit reconciled 380 of 380 fixture scores and inspected 9,687 events. Historical Spark/Parquet/Mongo/API verification passed, and Tudor recorded a streaming restart/recovery rehearsal. Maria's independent source review and Petri's functional checks are recorded in [D3 progress and test evidence](docs/D3_PROGRESS.md). Fresh-machine reproduction and joint student UX review remain pending.
 
 ## First run on Windows
 
@@ -56,7 +56,7 @@ Use a fresh simulation ID if you have already used `first-demo`. Substitute that
 | Ingestion | Reads the verified local cache. `-Offline` applies to football source downloads. | The selection lists three match IDs. The manifest in `data/manifest.json` identifies the sources. |
 | Batch | Spark processes season fixtures and the three event files, writes Parquet and publishes historical views to MongoDB. | Wait for the batch job to finish. Its source comparison is in `data/validation.json`. |
 | Services | Starts MongoDB, Kafka, topic initialization, FastAPI, Grafana and the stream worker. | When the terminal prints **Open Synthetic Match Monitor**, go to step 4 immediately. |
-| Producer and smoke test | Sends 90 fictional events with seed 7 at 0.6-second intervals. The smoke test waits for Spark, queries each Grafana panel and compares the REST totals with the events. | On success the terminal prints the simulation summary with `"events": 90`. A thrown error identifies the failed check. |
+| Producer and smoke test | Sends 90 fictional events with seed 7 at 0.6-second intervals. The smoke test waits for Spark, queries each Grafana panel and independently compares REST, Mongo and Parquet events and totals. | On success the terminal prints the simulation summary with `"events": 90` and saves `data/acceptance/<id>.json`. A thrown error identifies the failed check. |
 
 ### 4. Open Grafana while events are arriving
 
@@ -97,6 +97,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/smoke_test.ps1
 Starting services resumes the existing data. To watch another match after resuming, run the **producer** command below with an unused ID. Rerun setup after changes to code or image dependencies.
 
 For a paced 90-second run after setup and batch, use `./scripts/live_demo.ps1 -Seconds 90 -EventsPerSecond 1` in PowerShell. It creates a fresh simulation ID, publishes to Kafka, and waits for the event count in the Spark-backed API summary. See [Roman's verification commands and rehearsal results](docs/team/roman.md).
+
+For automated replay and persistence acceptance after setup and historical batch, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/rehearse.ps1 -Replay -CheckPersistence`. It creates a fresh seed-7 simulation, verifies 90 events, replays the prefix with one sentinel, then stops and restarts this stack without removing volumes and verifies the same 91 events again. Exact store comparisons use a settled snapshot; browser auto-refresh is a separate observation. See [acceptance scenarios](docs/ACCEPTANCE_SCENARIOS.md), [Petri's executed results](docs/team/petri.md) and the [planned presentation](docs/DEMO_SCRIPT.md).
 
 ## Run individual stages
 

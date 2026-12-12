@@ -3,7 +3,7 @@
   "title": "Historical La Liga 2015/16",
   "description": "Deliverable 3 | FastAPI REST views | StatsBomb 11/27",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 4,
   "editable": false,
   "timezone": "browser",
   "tags": [
@@ -157,7 +157,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
           "noValue": "Not available"
         },
@@ -256,7 +256,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
           "noValue": "Not available"
         },
@@ -293,7 +293,7 @@
           "url_options": {
             "method": "GET"
           },
-          "root_selector": "[$[$string(team_id) = '${team_id}']]",
+          "root_selector": "$append($[$string(team_id) = '${team_id}'], [])",
           "columns": [
             {
               "selector": "name",
@@ -346,7 +346,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
           "noValue": "Not available"
         },
@@ -383,7 +383,7 @@
           "url_options": {
             "method": "GET"
           },
-          "root_selector": "[$[$string(team_id) = '${team_id}']]",
+          "root_selector": "$append($[$string(team_id) = '${team_id}'], [])",
           "columns": [
             {
               "selector": "name",
@@ -421,7 +421,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
           "noValue": "Not available"
         },
@@ -483,7 +483,7 @@
           "url_options": {
             "method": "GET"
           },
-          "root_selector": "[$[event_matches > 0]^(>shots, <team_id)[[0..9]]]",
+          "root_selector": "$append($[event_matches > 0]^(>shots, <team_id)[[0..9]], [])",
           "columns": [
             {
               "selector": "name",
@@ -501,7 +501,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
           "noValue": "Not available"
         },
@@ -542,7 +542,7 @@
           "url_options": {
             "method": "GET"
           },
-          "root_selector": "[$[pass_attempts > 0]^(>pass_completion_pct, <team_id)[[0..9]]]",
+          "root_selector": "$append($[pass_attempts > 0]^(>pass_completion_pct, <team_id)[[0..9]], [])",
           "columns": [
             {
               "selector": "name",
@@ -560,7 +560,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
           "noValue": "Not available"
         },
@@ -659,7 +659,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
           "noValue": "Not available"
         },
@@ -724,7 +724,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
           "noValue": "Not available"
         },

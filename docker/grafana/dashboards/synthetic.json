@@ -3,7 +3,7 @@
   "title": "Synthetic Match Monitor",
   "description": "Deliverable 3 | FastAPI REST views | StatsBomb 11/27",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 4,
   "editable": false,
   "timezone": "browser",
   "tags": [
@@ -101,7 +101,7 @@
             "url_options": {
               "method": "GET"
             },
-            "root_selector": "[$[simulation_id = '${simulation_id}']]",
+            "root_selector": "$append($[simulation_id = '${simulation_id}'], [])",
             "columns": [
               {
                 "selector": "home_team_id",
@@ -140,7 +140,7 @@
             "url_options": {
               "method": "GET"
             },
-            "root_selector": "[$[simulation_id = '${simulation_id}']]",
+            "root_selector": "$append($[simulation_id = '${simulation_id}'], [])",
             "columns": [
               {
                 "selector": "away_team_id",
@@ -199,7 +199,7 @@
           "url_options": {
             "method": "GET"
           },
-          "root_selector": "[$[$string(team_id) = '${home_team_id}']]",
+          "root_selector": "$append($[$string(team_id) = '${home_team_id}'], [])",
           "columns": [
             {
               "selector": "name",
@@ -217,7 +217,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
           "noValue": "Not available"
         },
@@ -254,7 +254,7 @@
           "url_options": {
             "method": "GET"
           },
-          "root_selector": "[$[simulation_id = '${simulation_id}']]",
+          "root_selector": "$append($[simulation_id = '${simulation_id}'], [])",
           "columns": [
             {
               "selector": "home_score",
@@ -272,7 +272,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
           "noValue": "Not available"
         },
@@ -318,7 +318,7 @@
           "url_options": {
             "method": "GET"
           },
-          "root_selector": "[$[$string(team_id) = '${away_team_id}']]",
+          "root_selector": "$append($[$string(team_id) = '${away_team_id}'], [])",
           "columns": [
             {
               "selector": "name",
@@ -336,7 +336,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
           "noValue": "Not available"
         },
@@ -373,7 +373,7 @@
           "url_options": {
             "method": "GET"
           },
-          "root_selector": "[$[simulation_id = '${simulation_id}']]",
+          "root_selector": "$append($[simulation_id = '${simulation_id}'], [])",
           "columns": [
             {
               "selector": "minute",
@@ -386,7 +386,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
           "noValue": "Not available"
         },
@@ -432,7 +432,7 @@
           "url_options": {
             "method": "GET"
           },
-          "root_selector": "[$[simulation_id = '${simulation_id}']]",
+          "root_selector": "$append($[simulation_id = '${simulation_id}'], [])",
           "columns": [
             {
               "selector": "events",
@@ -445,7 +445,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
           "noValue": "Not available"
         },
@@ -491,7 +491,7 @@
           "url_options": {
             "method": "GET"
           },
-          "root_selector": "[$[simulation_id = '${simulation_id}']]",
+          "root_selector": "$append($[simulation_id = '${simulation_id}'], [])",
           "columns": [
             {
               "selector": "shots",
@@ -509,7 +509,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
           "noValue": "Not available"
         },
@@ -555,7 +555,7 @@
           "url_options": {
             "method": "GET"
           },
-          "root_selector": "[$[simulation_id = '${simulation_id}']]",
+          "root_selector": "$append($[simulation_id = '${simulation_id}'], [])",
           "columns": [
             {
               "selector": "completed_passes",
@@ -573,7 +573,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
           "noValue": "Not available"
         },
@@ -619,7 +619,7 @@
           "url_options": {
             "method": "GET"
           },
-          "root_selector": "[$[simulation_id = '${simulation_id}']]",
+          "root_selector": "$append($[simulation_id = '${simulation_id}'], [])",
           "columns": [
             {
               "selector": "simulation_id",
@@ -647,7 +647,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
           "noValue": "Not available"
         },

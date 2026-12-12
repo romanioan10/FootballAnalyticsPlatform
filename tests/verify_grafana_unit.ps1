@@ -19,14 +19,14 @@ $plugin = 'yesoreyeram-infinity-datasource'
 $GrafanaUrl = 'http://unused.invalid'
 $query = [pscustomobject]@{
     refId = 'A'; url = 'http://api:8000/api/simulations?simulation_id=${simulation_id}'
-    root_selector = "[`$[simulation_id = '`${simulation_id}']]"
+    root_selector = "`$append(`$[simulation_id = '`${simulation_id}'], [])"
     columns = @([pscustomobject]@{ selector = 'simulation_id'; text = 'Simulation'; type = 'string' },
         [pscustomobject]@{ selector = 'shots'; text = 'Shots'; type = 'number' })
 }
 $vars = @{ simulation_id = 'local-unit' }
 $expanded = Expand-Query $query $vars
 Assert ($expanded.url -eq 'http://api:8000/api/simulations?simulation_id=local-unit') 'Variable URL replacement failed'
-Assert ($expanded.root_selector -eq "[`$[simulation_id = 'local-unit']]") 'JSONata variable replacement failed'
+Assert ($expanded.root_selector -eq "`$append(`$[simulation_id = 'local-unit'], [])") 'JSONata variable replacement failed'
 Must-Fail { Expand-Query $query @{} }
 
 # Simulate Grafana's columnar frame shape, including a real null and a real zero.
