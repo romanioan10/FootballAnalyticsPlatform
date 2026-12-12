@@ -3,7 +3,7 @@
   "title": "Historical La Liga 2015/16",
   "description": "Deliverable 3 | FastAPI REST views | StatsBomb 11/27",
   "schemaVersion": 39,
-  "version": 4,
+  "version": 5,
   "editable": false,
   "timezone": "browser",
   "tags": [
@@ -12,8 +12,8 @@
   ],
   "refresh": "",
   "time": {
-    "from": "now-1h",
-    "to": "now"
+    "from": "2015-08-01T00:00:00Z",
+    "to": "2016-06-01T00:00:00Z"
   },
   "timepicker": {
     "hidden": true,
@@ -40,7 +40,7 @@
     "list": [
       {
         "name": "team_id",
-        "label": "Team (detail and player panels)",
+        "label": "Team (history, form and player panels)",
         "type": "query",
         "datasource": {
           "type": "yesoreyeram-infinity-datasource",
@@ -84,6 +84,51 @@
           "value": "220"
         },
         "sort": 1
+      },
+      {
+        "name": "as_of",
+        "label": "Through date (YYYY-MM-DD, inclusive)",
+        "type": "textbox",
+        "query": "2016-06-01",
+        "current": {
+          "text": "2016-06-01",
+          "value": "2016-06-01"
+        },
+        "options": []
+      },
+      {
+        "name": "form_window",
+        "label": "Recent form: last N matches",
+        "type": "custom",
+        "query": "1,3,5,10",
+        "current": {
+          "text": "5",
+          "value": "5"
+        },
+        "options": [
+          {
+            "text": "1",
+            "value": "1",
+            "selected": false
+          },
+          {
+            "text": "3",
+            "value": "3",
+            "selected": false
+          },
+          {
+            "text": "5",
+            "value": "5",
+            "selected": true
+          },
+          {
+            "text": "10",
+            "value": "10",
+            "selected": false
+          }
+        ],
+        "multi": false,
+        "includeAll": false
       }
     ]
   },
@@ -188,7 +233,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 8,
+        "y": 34,
         "w": 24,
         "h": 10
       },
@@ -262,6 +307,24 @@
         },
         "overrides": []
       },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Team": 0,
+              "Played": 1,
+              "W": 2,
+              "D": 3,
+              "L": 4,
+              "GF": 5,
+              "GA": 6,
+              "GD": 7,
+              "Points": 8
+            }
+          }
+        }
+      ],
       "options": {
         "showHeader": true,
         "cellHeight": "sm"
@@ -278,7 +341,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 18,
+        "y": 44,
         "w": 12,
         "h": 5
       },
@@ -352,6 +415,24 @@
         },
         "overrides": []
       },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Team": 0,
+              "Played": 1,
+              "W": 2,
+              "D": 3,
+              "L": 4,
+              "GF": 5,
+              "GA": 6,
+              "GD": 7,
+              "Points": 8
+            }
+          }
+        }
+      ],
       "options": {
         "showHeader": true,
         "cellHeight": "sm"
@@ -368,7 +449,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 18,
+        "y": 44,
         "w": 12,
         "h": 5
       },
@@ -452,6 +533,21 @@
           }
         ]
       },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Team": 0,
+              "Covered matches": 1,
+              "Shots": 2,
+              "Attempted passes": 3,
+              "Completed passes": 4,
+              "Pass completion": 5
+            }
+          }
+        }
+      ],
       "options": {
         "showHeader": true,
         "cellHeight": "sm"
@@ -468,7 +564,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 23,
+        "y": 49,
         "w": 12,
         "h": 9
       },
@@ -527,7 +623,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 23,
+        "y": 49,
         "w": 12,
         "h": 9
       },
@@ -611,7 +707,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 32,
+        "y": 58,
         "w": 12,
         "h": 9
       },
@@ -665,6 +761,20 @@
         },
         "overrides": []
       },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Player": 0,
+              "Player ID": 1,
+              "Completed passes": 2,
+              "Attempted passes": 3,
+              "Shots": 4
+            }
+          }
+        }
+      ],
       "options": {
         "showHeader": true,
         "cellHeight": "sm"
@@ -681,7 +791,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 32,
+        "y": 58,
         "w": 12,
         "h": 9
       },
@@ -730,9 +840,323 @@
         },
         "overrides": []
       },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Player": 0,
+              "Player ID": 1,
+              "Shots": 2,
+              "Completed passes": 3
+            }
+          }
+        }
+      ],
       "options": {
         "showHeader": true,
         "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 10,
+      "title": "Selected team | recent form (oldest to newest)",
+      "type": "table",
+      "description": "Official fixture results through the inclusive date, last N played matches. W/D/L runs oldest to newest. Before the first fixture: Played = 0 and Form is blank. Invalid dates show an API error. Season/sample panels below retain their full-season scope.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/historical/teams/${team_id}/form?window=${form_window}&as_of=${as_of}",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "$type($) = 'object' ? [$] : []",
+          "columns": [
+            {
+              "selector": "name",
+              "text": "Team",
+              "type": "string"
+            },
+            {
+              "selector": "form",
+              "text": "Form",
+              "type": "string"
+            },
+            {
+              "selector": "matches_played",
+              "text": "Played",
+              "type": "number"
+            },
+            {
+              "selector": "wins",
+              "text": "W",
+              "type": "number"
+            },
+            {
+              "selector": "draws",
+              "text": "D",
+              "type": "number"
+            },
+            {
+              "selector": "losses",
+              "text": "L",
+              "type": "number"
+            },
+            {
+              "selector": "points",
+              "text": "Points",
+              "type": "number"
+            },
+            {
+              "selector": "goals_for",
+              "text": "GF",
+              "type": "number"
+            },
+            {
+              "selector": "goals_against",
+              "text": "GA",
+              "type": "number"
+            },
+            {
+              "selector": "goal_difference",
+              "text": "GD",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "Not available"
+        },
+        "overrides": []
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Team": 0,
+              "Form": 1,
+              "Played": 2,
+              "W": 3,
+              "D": 4,
+              "L": 5,
+              "Points": 6,
+              "GF": 7,
+              "GA": 8,
+              "GD": 9
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 11,
+      "title": "Selected team | match history through date",
+      "type": "table",
+      "description": "Chronological official results (date, then match ID), including all fixtures regardless of detailed event coverage. An early cutoff can correctly return no matches.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/historical/teams/${team_id}/matches?as_of=${as_of}&limit=500",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "date",
+              "text": "Date",
+              "type": "string"
+            },
+            {
+              "selector": "opponent",
+              "text": "Opponent",
+              "type": "string"
+            },
+            {
+              "selector": "venue",
+              "text": "Venue",
+              "type": "string"
+            },
+            {
+              "selector": "goals_for",
+              "text": "GF",
+              "type": "number"
+            },
+            {
+              "selector": "goals_against",
+              "text": "GA",
+              "type": "number"
+            },
+            {
+              "selector": "result",
+              "text": "Result",
+              "type": "string"
+            },
+            {
+              "selector": "points",
+              "text": "Points",
+              "type": "number"
+            },
+            {
+              "selector": "cumulative_points",
+              "text": "Season points",
+              "type": "number"
+            },
+            {
+              "selector": "match_id",
+              "text": "Match ID",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "Not available"
+        },
+        "overrides": []
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Date": 0,
+              "Opponent": 1,
+              "Venue": 2,
+              "GF": 3,
+              "GA": 4,
+              "Result": 5,
+              "Points": 6,
+              "Season points": 7,
+              "Match ID": 8
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 12,
+      "title": "Selected team | cumulative season points and goals",
+      "type": "timeseries",
+      "description": "Cumulative official fixture totals through the selected date, plotted at UTC midnight. The chart uses the 2015/16 season range; it does not use the current wall clock.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "football-rest"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "http://api:8000/api/historical/teams/${team_id}/matches?as_of=${as_of}&limit=500",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "$append($.{\"date\": date & \"T00:00:00Z\", \"cumulative_points\": cumulative_points, \"cumulative_goals_for\": cumulative_goals_for, \"cumulative_goals_against\": cumulative_goals_against}, [])",
+          "columns": [
+            {
+              "selector": "date",
+              "text": "Date",
+              "type": "timestamp"
+            },
+            {
+              "selector": "cumulative_points",
+              "text": "Points",
+              "type": "number"
+            },
+            {
+              "selector": "cumulative_goals_for",
+              "text": "Goals for",
+              "type": "number"
+            },
+            {
+              "selector": "cumulative_goals_against",
+              "text": "Goals against",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "Not available",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "always",
+            "pointSize": 4,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
       }
     }
   ]

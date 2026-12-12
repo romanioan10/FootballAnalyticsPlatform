@@ -62,7 +62,7 @@ Use a fresh simulation ID if you have already used `first-demo`. Substitute that
 
 | Open in your browser | What to do |
 |---|---|
-| [Historical La Liga 2015/16](http://localhost:3000/d/liga-history) | Find Real Madrid. Expect 38 matches and 90 points. The player charts cover only the three processed fixtures. |
+| [Historical La Liga 2015/16](http://localhost:3000/d/liga-history) | Select Real Madrid. The season table has 38 matches and 90 points. Use **Through date** and **Recent form: last N matches** for the form table, cumulative points/goals chart and match history. Dates are inclusive; these controls do not change full-season totals or sampled player panels. |
 | [Synthetic Match Monitor](http://localhost:3000/d/fictional-match) | After the first Spark batch, reload the page and select `first-demo` from the fictional match selector. Watch the event count on successive 5-second refreshes. If you open it after publication finishes, the final count stays at 90. |
 | [Simulation JSON](http://localhost:8000/api/simulations/first-demo) | Compare the score and event count with Grafana. Use your chosen ID in the URL. |
 | [API docs](http://localhost:8000/docs) | Expand a historical endpoint and choose **Try it out → Execute** to inspect the data behind the dashboard. |

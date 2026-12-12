@@ -48,4 +48,8 @@ $script:reply = '{"results":{"A":{"frames":[{"schema":{"fields":[{"name":"Simula
 Assert (@(Query-Infinity $query $vars).Count -eq 0) 'Empty frame did not stay empty'
 $script:reply = '{"results":{"A":{"error":"parser failed"}}}' | ConvertFrom-Json
 Must-Fail { Query-Infinity $query $vars }
+$dateColumn = @([pscustomobject]@{ selector='date'; text='Date'; type='timestamp' })
+$epoch = ([DateTimeOffset]::Parse('2016-01-17T00:00:00Z')).ToUnixTimeMilliseconds()
+Compare-Rows @(@{Date=$epoch}) @([pscustomobject]@{date='2016-01-17'}) $dateColumn 'UTC history date'
+Must-Fail { Compare-Rows @(@{Date=($epoch + 3600000)}) @([pscustomobject]@{date='2016-01-17'}) $dateColumn 'wrong history timestamp' }
 Write-Output 'UNIT OK: query substitution; frame decoding; null/zero distinction; wrong record/count/missing frame/parser rejection'
