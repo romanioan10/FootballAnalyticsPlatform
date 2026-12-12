@@ -100,6 +100,8 @@ For a paced 90-second run after setup and batch, use `./scripts/live_demo.ps1 -S
 
 For automated replay and persistence acceptance after setup and historical batch, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/rehearse.ps1 -Replay -CheckPersistence`. It creates a fresh seed-7 simulation, verifies 90 events, replays the prefix with one sentinel, then stops and restarts this stack without removing volumes and verifies the same 91 events again. Exact store comparisons use a settled snapshot; browser auto-refresh is a separate observation. See [acceptance scenarios](docs/ACCEPTANCE_SCENARIOS.md), [Petri's executed results](docs/team/petri.md) and the [planned presentation](docs/DEMO_SCRIPT.md).
 
+To audit MongoDB rules after upgrading, run `docker compose run --rm jobs python -m football.mongo_schema`. To install them on an existing stack, append `--apply`; this audits records first and refuses invalid data or different custom rules. Normal batch/stream startup installs its own validators automatically. Setup runs the real Mongo validation tests after Mongo is healthy. See [collection rules and limits](docs/CONTRACTS.md#mongo-and-recovery).
+
 ## Run individual stages
 
 Use this route to present one layer at a time or isolate a failing stage. After step 2 above, run rows 1–3 for historical dashboards. Continue with rows 4–5 to show a live simulation. These Docker commands work in either shell.

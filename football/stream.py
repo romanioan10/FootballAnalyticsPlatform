@@ -5,6 +5,7 @@ from .ledger import accept
 from .ingest import DATA
 from .producer import TOPIC
 from .store import db
+from .mongo_schema import STREAMING, ensure_validators
 
 # Explicit types keep nullable player_id usable even when every value is null.
 DDL = """simulation_id string,event_id string,sequence_no int,event_type string,outcome string,
@@ -13,6 +14,7 @@ competition string,season string,event_timestamp string,schema_version int,calib
 
 
 def ensure_indexes(database):
+    ensure_validators(database, STREAMING)
     database.simulation_events.create_index([("simulation_id", 1), ("event_id", 1)], unique=True)
     database.simulation_events.create_index([("simulation_id", 1), ("sequence_no", 1)], unique=True)
 

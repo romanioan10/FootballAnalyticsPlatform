@@ -13,6 +13,7 @@ from pymongo import ReplaceOne
 from .audit import audit, inputs
 from .ingest import DATA, RAW, save_json
 from .store import db
+from .mongo_schema import HISTORICAL, ensure_validators
 
 EVENT = """id string, minute int, team struct<id:int>, player struct<id:int,name:string>,
 type struct<name:string>, pass struct<outcome:struct<name:string>>,
@@ -112,6 +113,8 @@ def publish_parquet(spark, destination, tables):
 
 def run(spark, report, selection, fixtures):
     started = perf_counter()
+    database = db()
+    ensure_validators(database, HISTORICAL)
     curated = DATA / "curated/competition=la_liga/season=2015_2016"
     matches = spark.createDataFrame(fixtures, MATCH).withColumn("date", F.to_date("date", "yyyy-MM-dd"))
     if matches.filter("date is null").take(1):
@@ -154,7 +157,6 @@ def run(spark, report, selection, fixtures):
     inputs_hash = sorted((r["path"], r["sha256"]) for r in json.loads((DATA / "manifest.json").read_bytes()))
     generation = hashlib.sha256(json.dumps(["metrics-v3-team-history", inputs_hash]).encode()).hexdigest()
     stamp = datetime.now(timezone.utc).isoformat()
-    database = db()
     scope = dict(competition_id=COMPETITION_ID, season_id=SEASON_ID)
     database.historical_teams.create_index([("generation", 1), ("points", -1), ("team_id", 1)])
     database.historical_players.create_index(
