@@ -1,0 +1,562 @@
+{
+  "run_id": "season-6814275a",
+  "status": "pass",
+  "date": "2026-12-12",
+  "base_commit": "bebdfea24cb0901dcf79f48793226a2d50f64097",
+  "scope": "All 380 La Liga 2015/16 fixtures and original event/lineup pairs; results cross-checked with official LaLiga archive",
+  "generation": "1e362c6097d6a05c0eab4ed14e29d01f09f5a155798d522360cef5390666466a",
+  "official_results": {
+    "source": "LaLiga official public results pages",
+    "scope": "fixture results only; no event or lineup data acquired",
+    "official_matches": 380,
+    "official_teams": 20,
+    "goals": 1043,
+    "fixture_joins": {
+      "matched": 380
+    },
+    "errors": [],
+    "inputs": {
+      "fixtures_sha256": "4e2074c633559f3b88e9593a752d8d15d9d9ba0d6c8a25316a68ec6526b4d14b",
+      "csv_path": "football_data_co_uk/SP1.csv",
+      "csv_sha256": "f8e59217c158bd1bac302bcfc8555b88661dfe065571809bf51c1df69753d977"
+    },
+    "pages": {
+      "matchday-01.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-1",
+        "sha256": "dc0a7841053f5566e026b2b9244debe5b344464b1fe005d7448ebc56d04ae0c4",
+        "bytes": 412896,
+        "fetched_at": "2026-12-12T19:12:57.380371+00:00",
+        "matchday": 1
+      },
+      "matchday-02.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-2",
+        "sha256": "ba3e8f87916eca2f85d2be1b85037e3daa697dc4eb0eec6186e9cf1b8cd311eb",
+        "bytes": 412953,
+        "fetched_at": "2026-12-12T19:13:15.256081+00:00",
+        "matchday": 2
+      },
+      "matchday-03.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-3",
+        "sha256": "aa26fa8e63ba66c2fc2a4394e8e06f69dc323493ddb4065fc0a8d540fada6517",
+        "bytes": 413030,
+        "fetched_at": "2026-12-12T19:13:45.314911+00:00",
+        "matchday": 3
+      },
+      "matchday-04.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-4",
+        "sha256": "79bf3ca1d79fa08e414fda1310e8b60fef9dfa5345885f7873d7a54e4aa13c47",
+        "bytes": 412939,
+        "fetched_at": "2026-12-12T19:16:07.159283+00:00",
+        "matchday": 4
+      },
+      "matchday-05.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-5",
+        "sha256": "eb149d479acd4a8ee11ec3cb76b8105f1854621bcb7449592b156588d7a7954a",
+        "bytes": 413117,
+        "fetched_at": "2026-12-12T19:16:35.549773+00:00",
+        "matchday": 5
+      },
+      "matchday-06.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-6",
+        "sha256": "0f3c776aee189dc5d223c04f118ac9b3f67213a28090c3f759b50c3bb1515032",
+        "bytes": 412846,
+        "fetched_at": "2026-12-12T19:17:29.785396+00:00",
+        "matchday": 6
+      },
+      "matchday-07.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-7",
+        "sha256": "3c5d9aa68d7e8b345c1e96428a5dbbbf266aadfe8efcc4b22d0f1ec0c49be8b6",
+        "bytes": 413102,
+        "fetched_at": "2026-12-12T19:18:03.295265+00:00",
+        "matchday": 7
+      },
+      "matchday-08.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-8",
+        "sha256": "4bdd5a27ee9d00d311e8fe54ed77286ba91a2368743f5e1d260bf020361dd4cc",
+        "bytes": 412987,
+        "fetched_at": "2026-12-12T19:18:35.984562+00:00",
+        "matchday": 8
+      },
+      "matchday-09.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-9",
+        "sha256": "1617c60c3934f6e5633efb56945a2d57f87240f75cc6825cf1b9430844f435c1",
+        "bytes": 412933,
+        "fetched_at": "2026-12-12T19:19:03.103814+00:00",
+        "matchday": 9
+      },
+      "matchday-10.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-10",
+        "sha256": "e12dfc75bf71a08df60bfa9b16168f9c53b406c083315f9d09a8447d00f2c67c",
+        "bytes": 412912,
+        "fetched_at": "2026-12-12T19:19:32.473729+00:00",
+        "matchday": 10
+      },
+      "matchday-11.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-11",
+        "sha256": "3f8850371a8d92ed9221cf5084f40eafeccdb352c50942a5b7c4c06fd544e764",
+        "bytes": 413101,
+        "fetched_at": "2026-12-12T19:20:03.386229+00:00",
+        "matchday": 11
+      },
+      "matchday-12.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-12",
+        "sha256": "8a380f0c237be534bb8499c308382f1e9aa8b93af280634e80be2b72d60e5e26",
+        "bytes": 412851,
+        "fetched_at": "2026-12-12T19:20:33.633112+00:00",
+        "matchday": 12
+      },
+      "matchday-13.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-13",
+        "sha256": "8c28ca52bed089161231f718a870f683af521a501b5cda7813d9a226ae84723f",
+        "bytes": 412920,
+        "fetched_at": "2026-12-12T19:21:04.761055+00:00",
+        "matchday": 13
+      },
+      "matchday-14.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-14",
+        "sha256": "19cae5af1ee76f6f711e26fe503d779b225c067f755d4803859ceee1475dc99b",
+        "bytes": 412870,
+        "fetched_at": "2026-12-12T19:21:34.750993+00:00",
+        "matchday": 14
+      },
+      "matchday-15.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-15",
+        "sha256": "409e6101b6edde92852536fe8e604e71bd029b5bb4f611ddb383a734db3e1fa6",
+        "bytes": 412948,
+        "fetched_at": "2026-12-12T19:22:04.864924+00:00",
+        "matchday": 15
+      },
+      "matchday-16.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-16",
+        "sha256": "b8cf94b9ea3873249f873d41ea4571c2ad7555a41fba2bad4533f2b81340362d",
+        "bytes": 413314,
+        "fetched_at": "2026-12-12T19:22:34.357716+00:00",
+        "matchday": 16
+      },
+      "matchday-17.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-17",
+        "sha256": "446801cd7e17ac26cc6d5e740617731d54adc4468adcf144425beb235e69ebc0",
+        "bytes": 413205,
+        "fetched_at": "2026-12-12T19:23:02.834995+00:00",
+        "matchday": 17
+      },
+      "matchday-18.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-18",
+        "sha256": "48bef3225b4d4288d0936607c20f70bafeb9beeeb129799d2ed4f704a8eac447",
+        "bytes": 413008,
+        "fetched_at": "2026-12-12T19:23:34.242873+00:00",
+        "matchday": 18
+      },
+      "matchday-19.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-19",
+        "sha256": "03ecc593dbb91b84705993b367b9bf7e243392bef1c4ef28d3775559223e1f7a",
+        "bytes": 412900,
+        "fetched_at": "2026-12-12T19:24:19.453913+00:00",
+        "matchday": 19
+      },
+      "matchday-20.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-20",
+        "sha256": "720b8580f80f315cc0856324bd0178348029e8919890fd32b9e2581910ccf7fb",
+        "bytes": 412916,
+        "fetched_at": "2026-12-12T19:24:37.945108+00:00",
+        "matchday": 20
+      },
+      "matchday-21.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-21",
+        "sha256": "03f6d87483f0981491774c2be60b5c370194d977a928a49326724a3ac34cc2d6",
+        "bytes": 412864,
+        "fetched_at": "2026-12-12T19:25:12.042689+00:00",
+        "matchday": 21
+      },
+      "matchday-22.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-22",
+        "sha256": "9d51d4037e57c96d2e4f868312ee6b583276461b29621afe127c01b3c6044e8b",
+        "bytes": 413142,
+        "fetched_at": "2026-12-12T19:25:37.151488+00:00",
+        "matchday": 22
+      },
+      "matchday-23.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-23",
+        "sha256": "2176b9cba4c93e19a3173acd54722d7d372add7e4b49b86efb1bf697d24c6f3e",
+        "bytes": 413407,
+        "fetched_at": "2026-12-12T19:26:09.567997+00:00",
+        "matchday": 23
+      },
+      "matchday-24.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-24",
+        "sha256": "2bebc43cc312cd30466e417da6bedc97efcf475d8ad5a711f424da5fcad137df",
+        "bytes": 412942,
+        "fetched_at": "2026-12-12T19:26:35.886843+00:00",
+        "matchday": 24
+      },
+      "matchday-25.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-25",
+        "sha256": "8f7d609896de548dc8d20fc8863b12c9b94de08ec57f7ad1483b0826db6d885f",
+        "bytes": 413208,
+        "fetched_at": "2026-12-12T19:27:09.004319+00:00",
+        "matchday": 25
+      },
+      "matchday-26.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-26",
+        "sha256": "cfa94c3d18e79dff6612ec15c30c26374ce3c510e42ca133077d9766d30c4c52",
+        "bytes": 412759,
+        "fetched_at": "2026-12-12T19:27:36.949748+00:00",
+        "matchday": 26
+      },
+      "matchday-27.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-27",
+        "sha256": "173acc275403609f3de801d44e3f20c182342f1d75b429f5096284bf4974e19c",
+        "bytes": 413142,
+        "fetched_at": "2026-12-12T19:28:02.508784+00:00",
+        "matchday": 27
+      },
+      "matchday-28.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-28",
+        "sha256": "d4b9591098523e885d9dffbd67ebd0a5bfa140eb27e38af6f71887218611a160",
+        "bytes": 412818,
+        "fetched_at": "2026-12-12T19:28:32.784186+00:00",
+        "matchday": 28
+      },
+      "matchday-29.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-29",
+        "sha256": "4d795d158b11b46203867227bdf57173cf58a1a70010c5576fde4e2967bf4453",
+        "bytes": 412980,
+        "fetched_at": "2026-12-12T19:29:04.184937+00:00",
+        "matchday": 29
+      },
+      "matchday-30.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-30",
+        "sha256": "5b376812213d85fe8c1b1f9677450fe9b0d04118686307a286e799e6f01d9e2d",
+        "bytes": 413315,
+        "fetched_at": "2026-12-12T19:29:34.375303+00:00",
+        "matchday": 30
+      },
+      "matchday-31.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-31",
+        "sha256": "5c3c77ad6a2dfe4c19c84601d3d54b10c436657f901505283399dd2ef359a1d6",
+        "bytes": 413061,
+        "fetched_at": "2026-12-12T19:30:04.664775+00:00",
+        "matchday": 31
+      },
+      "matchday-32.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-32",
+        "sha256": "4eee142b52345827292b4367dcfa7374c5210930455115702a5be370b6c18294",
+        "bytes": 412904,
+        "fetched_at": "2026-12-12T19:31:32.141586+00:00",
+        "matchday": 32
+      },
+      "matchday-33.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-33",
+        "sha256": "5c8d35e0b0b772ae339f2b8cdf66f7c621a1bff1605013f50a5b61c8b9060ca0",
+        "bytes": 413168,
+        "fetched_at": "2026-12-12T19:32:01.463428+00:00",
+        "matchday": 33
+      },
+      "matchday-34.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-34",
+        "sha256": "fb0f370bc18f52e141bd0b19d4c00ffab0ca0905f90c3c21ac02b3304901bc9b",
+        "bytes": 412907,
+        "fetched_at": "2026-12-12T19:32:36.073188+00:00",
+        "matchday": 34
+      },
+      "matchday-35.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-35",
+        "sha256": "4728dbef5ad29f23e704c918edfeffffa5777553886fa8ae099b38131690769e",
+        "bytes": 413376,
+        "fetched_at": "2026-12-12T19:33:02.325683+00:00",
+        "matchday": 35
+      },
+      "matchday-36.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-36",
+        "sha256": "aa2a30c975fd351e155c20280fb2b7c1846fb2d1a14830c3feb874ead4da8b6f",
+        "bytes": 412946,
+        "fetched_at": "2026-12-12T19:33:59.021889+00:00",
+        "matchday": 36
+      },
+      "matchday-37.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-37",
+        "sha256": "a284c70b15b91e050900c5ce8c809464504c019c35538e2dbf44929630e3a8e4",
+        "bytes": 413037,
+        "fetched_at": "2026-12-12T19:34:30.852416+00:00",
+        "matchday": 37
+      },
+      "matchday-38.html": {
+        "url": "https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-38",
+        "sha256": "51e3cdfae3fcc86f1978c4a8a1d9094dbf529eae8fcfe7ddbc467c85fa6ad05c",
+        "bytes": 416689,
+        "fetched_at": "2026-12-12T19:35:01.561552+00:00",
+        "matchday": 38
+      }
+    }
+  },
+  "detail_source": {
+    "provider": "StatsBomb Open Data",
+    "revision": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb",
+    "manifest_entries": 763,
+    "source_bytes": 1129546595,
+    "manifest_sha256": "e41d85040f4910516cc133c9d2257724ebf8e52a8dd1005f03efec729ec5368b",
+    "offline_reuse_all_entries": true,
+    "previous_43_entries_unchanged": true
+  },
+  "historical_verification": {
+    "status": "pass",
+    "generation": "1e362c6097d6a05c0eab4ed14e29d01f09f5a155798d522360cef5390666466a",
+    "selected_matches": 380,
+    "events": 1295354,
+    "teams": 20,
+    "event_teams": 20,
+    "player_team_rows": 546,
+    "distinct_players": 539,
+    "quality_warnings": 3,
+    "source_csv": "football_data_co_uk/SP1.csv",
+    "checked_at": "2026-12-12T19:38:01.265363+00:00"
+  },
+  "history_and_form": {
+    "status": "pass",
+    "generation": "1e362c6097d6a05c0eab4ed14e29d01f09f5a155798d522360cef5390666466a",
+    "official_source": true,
+    "teams": 20,
+    "history_rows_checked_in_each_of_REST_and_Mongo": 760,
+    "cutoff_history_queries": 60,
+    "form_queries": 180
+  },
+  "quality": {
+    "status": "pass",
+    "errors": 0,
+    "warnings": 3,
+    "counts": {
+      "events": 1295354,
+      "valid_events": 1295354,
+      "own_goal_records": 58,
+      "pass_attempts": 365288,
+      "completed_passes": 276763,
+      "shots": 9168
+    },
+    "finding_codes": [
+      "player_attribution",
+      "goal_reconciliation",
+      "optional_api"
+    ]
+  },
+  "own_goal_reconciliation": {
+    "status": "pass",
+    "fixtures": 380,
+    "counts": {
+      "shot": 1014,
+      "Own Goal For": 29,
+      "Own Goal Against": 29
+    },
+    "own_goal_matches": 29,
+    "interpretation": "For and Against are paired records of the same own goal; do not sum them as goals"
+  },
+  "benchmark": {
+    "wall_seconds": 266.895,
+    "cgroup_memory_peak_bytes": 1021554688,
+    "cgroup_memory_limit": "max",
+    "cgroup_memory_events": {
+      "low": "0",
+      "high": "0",
+      "max": "0",
+      "oom": "0",
+      "oom_kill": "0",
+      "oom_group_kill": "0"
+    },
+    "source_bytes": 1129546595
+  },
+  "parquet": {
+    "matches": {
+      "rows": 380,
+      "columns": {
+        "match_id": "int",
+        "date": "date",
+        "home": "string",
+        "away": "string",
+        "home_id": "int",
+        "away_id": "int",
+        "hg": "int",
+        "ag": "int",
+        "join_status": "string",
+        "csv_hg": "int",
+        "csv_ag": "int",
+        "api_join_status": "string"
+      },
+      "spark_partitions": 1,
+      "files": 1,
+      "bytes": 8263,
+      "largest_file_bytes": 8263
+    },
+    "events": {
+      "rows": 1295354,
+      "columns": {
+        "event_id": "string",
+        "match_id": "int",
+        "minute": "int",
+        "team_id": "int",
+        "player_id": "int",
+        "player": "string",
+        "kind": "string",
+        "complete": "boolean",
+        "goal": "boolean"
+      },
+      "spark_partitions": 21,
+      "files": 21,
+      "bytes": 50698159,
+      "largest_file_bytes": 2735271
+    }
+  },
+  "batch_seconds": 176.188,
+  "calibration": {
+    "status": "pass",
+    "simulation_id": "season380-e4db4b85",
+    "seed": 7,
+    "count": 60,
+    "generation": "1e362c6097d6a05c0eab4ed14e29d01f09f5a155798d522360cef5390666466a",
+    "calibration_sha256": "01841ba50077f9b4f9cb963aa1c7c6b48d14d7de897734068cbb9be11c10e8cd",
+    "pooled": {
+      "weights": [
+        365288,
+        9168,
+        12136
+      ],
+      "completion": 0.757656972033026,
+      "goal": 0.1106020942408377
+    },
+    "profile_team_ids": [
+      "1041",
+      "1049",
+      "207",
+      "208",
+      "209",
+      "210",
+      "212",
+      "213",
+      "214",
+      "215",
+      "216",
+      "217",
+      "218",
+      "219",
+      "220",
+      "221",
+      "222",
+      "223",
+      "322",
+      "360"
+    ],
+    "profiles": 20,
+    "generated_sources": {
+      "StatsBomb team sample": 60
+    },
+    "events_sha256": "9a4341f361f56009aad3497793389d55bf6683ad8097f4079f80b4853e748a3b"
+  },
+  "wire": {
+    "status": "pass",
+    "events": 60,
+    "expected_sha256": "9a4341f361f56009aad3497793389d55bf6683ad8097f4079f80b4853e748a3b",
+    "actual_sha256": "9a4341f361f56009aad3497793389d55bf6683ad8097f4079f80b4853e748a3b"
+  },
+  "smoke": {
+    "simulation_id": "season380-e4db4b85",
+    "checked_at": "2026-12-12T19:36:57.492981+00:00",
+    "status": "pass",
+    "counts": {
+      "rest": 60,
+      "mongo": 60,
+      "parquet": 60
+    },
+    "summary": {
+      "simulation_id": "season380-e4db4b85",
+      "home_team_id": 1049,
+      "away_team_id": 215,
+      "events": 60,
+      "minute": 4,
+      "home_score": 0,
+      "away_score": 0,
+      "shots": 1,
+      "pass_attempts": 59,
+      "completed_passes": 35,
+      "fouls": 0
+    }
+  },
+  "mongo_schema": {
+    "status": "pass",
+    "collections": {
+      "historical_teams": {
+        "documents": 100,
+        "invalid": 0,
+        "examples": [],
+        "configured": true
+      },
+      "historical_players": {
+        "documents": 1247,
+        "invalid": 0,
+        "examples": [],
+        "configured": true
+      },
+      "historical_team_matches": {
+        "documents": 3040,
+        "invalid": 0,
+        "examples": [],
+        "configured": true
+      },
+      "historical_overview": {
+        "documents": 1,
+        "invalid": 0,
+        "examples": [],
+        "configured": true
+      },
+      "simulation_fixtures": {
+        "documents": 6,
+        "invalid": 0,
+        "examples": [],
+        "configured": true
+      },
+      "simulation_events": {
+        "documents": 711,
+        "invalid": 0,
+        "examples": [],
+        "configured": true
+      },
+      "simulation_summaries": {
+        "documents": 6,
+        "invalid": 0,
+        "examples": [],
+        "configured": true
+      },
+      "simulation_quarantine": {
+        "documents": 0,
+        "invalid": 0,
+        "examples": [],
+        "configured": true
+      }
+    }
+  },
+  "grafana": {
+    "data_targets": 23,
+    "query_variables": 5,
+    "status": "pass",
+    "controlled_cases_include": "unnamed and zero-attempt players; missing/stale/empty selections"
+  },
+  "tests": {
+    "application_source_passed": 82,
+    "warnings": 1,
+    "warning": "Existing Starlette/AnyIO deprecation",
+    "full_recovery_suite_rerun": false
+  },
+  "runtime": {
+    "spark": "3.5.7",
+    "master": "local[2]",
+    "driver_memory": "768m",
+    "docker_vm_memory_bytes": 3020152832,
+    "stream_paused_during_benchmark": true,
+    "stream_resumed": true,
+    "application_image_build": "pass",
+    "official_cli_in_built_image_offline": "pass"
+  },
+  "limits": [
+    "Single fresh-container full-season measurement, not a distributed benchmark or SLA",
+    "Official public match-detail links sampled redirected to HTTP 404; event/lineup provenance remains StatsBomb",
+    "Calibration remains mutable across simulations; preserve it for replay",
+    "Fresh-machine and student review remain pending"
+  ]
+}

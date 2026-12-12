@@ -1,8 +1,8 @@
 # Football Analytics Platform
 
-Team 1 – Stucanii · Deliverable 3, weeks 11–12. Historical La Liga results and event statistics are served alongside a separate monitor for fictional matches. Fresh setup prepares a private three-match offline cache from pinned revisions. This workspace also completed a [measured twenty-match expansion](docs/LARGER_SAMPLE.md): 67,707 events and 324 player/team rows. Raw datasets are excluded from Git and published image layers.
+Team 1 – Stucanii · Deliverable 3, weeks 11–12. Historical La Liga results and event statistics are served alongside a separate monitor for fictional matches. Fresh setup prepares a private three-match offline cache from pinned revisions. This workspace has completed a [full-season run](docs/FULL_SEASON.md): all 380 event/lineup pairs, 1,295,354 events and 546 player/team rows. Raw datasets are excluded from Git and published image layers.
 
-**Evidence from this workspace.** The current source audit reconciled 380 of 380 fixture scores and inspected 67,707 events across twenty detailed fixtures. Independent checks matched all team/player views in Mongo and REST; typed Parquet read-back, live Grafana and a recalibrated stream passed. Earlier recovery and contribution evidence remains in [D3 progress and test evidence](docs/D3_PROGRESS.md). Fresh-machine reproduction and joint student UX review remain pending.
+**Evidence from this workspace.** All 380 fixture results matched the official LaLiga archive and the existing CSV/metadata. The full source audit, Spark/typed Parquet read-back, all team/player views in Mongo and REST, official history/form recounts, live Grafana and a recalibrated stream passed. [Full-season evidence](docs/FULL_SEASON.md) includes measured resource use and source limitations; earlier checks remain in [D3 progress](docs/D3_PROGRESS.md). Fresh-machine reproduction and joint student UX review remain pending.
 
 ## First run on Windows
 

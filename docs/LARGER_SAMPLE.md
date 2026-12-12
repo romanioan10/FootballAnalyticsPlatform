@@ -1,5 +1,7 @@
 # Larger historical sample — 2026-12-12
 
+This measured 3/10/20 snapshot was subsequently superseded by the [full-season run](FULL_SEASON.md). The observations below retain the original experiment and its limits.
+
 Run `sample-6b9fa721` completed on baseline `eace077`. The active local snapshot now uses **20 detailed fixtures, 67,707 events, 19 observed teams and 324 distinct player/team rows**. Complete season results remain 380 fixtures, 20 teams, 760 team/fixture perspectives and 1,043 goals. Barcelona has no detailed events in this sample. Selection is the first N available IDs in the pinned metadata order: reproducible, but neither random nor balanced.
 
 The original nine raw source entries still match their baseline hashes. Metadata, calibration and curated outputs were backed up under ignored `data/experiments/sample-6b9fa721/baseline`. Previous Mongo generations and all synthetic records were preserved. Raw datasets remain private/ignored; the committed [machine-readable evidence](evidence/larger-sample.json) contains measurements and derived counts, not raw events.

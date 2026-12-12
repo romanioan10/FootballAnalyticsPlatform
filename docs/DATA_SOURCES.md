@@ -1,10 +1,22 @@
 # Historical sources and quality evidence
 
+## Full-season follow-up, 2026-12-12
+
+The active snapshot now covers all 380 event/lineup pairs: 1,295,354 events, 20 teams, 546 player/team rows and 539 event-attributed players. All 380 official LaLiga results match both existing result sources. Typed Parquet, source-to-Mongo/REST recounts, all history/form checks, calibration and a fresh three-store/Grafana/schema smoke passed. See the [full-season report](FULL_SEASON.md) and [machine evidence](evidence/full-season.json).
+
+## Official LaLiga cross-check
+
+`python -m football.laliga` acquires the public [2015/16 results archive](https://www.laliga.com/laliga-easports/resultados/2015-16/jornada-38), one page per matchday, with at least 30 seconds between request starts. Transient gateway/server failures receive at most three attempts; access failures stop the run. Original HTML and a resumable SHA-256 manifest are preserved under ignored `data/raw/laliga/2015-16/`. `--offline` requires all 38 verified cached pages.
+
+The verifier requires 380 unique completed home/away fixtures for the 20 season teams, stable official team IDs, valid scores, the requested season/matchday and Madrid-local kickoff dates. Explicit club-slug aliases connect LaLiga identities with the existing result names; provider IDs are never interchanged. It compares all date/home/away/score rows in both directions against the selected CSV and StatsBomb fixture metadata, writing `data/laliga_verification.json` and failing on disagreements. It does not publish Mongo views or replace selection, calibration or Parquet.
+
+This source supplies an independent official check of fixture results. The historical match-detail links sampled during this run redirected to renamed competition URLs returning 404. No LaLiga event feed or lineup export was acquired. Detailed pass/shot/foul events and lineups remain original pinned StatsBomb data, with their own manifest and attribution; official scores are never expanded into invented events.
+
 ## Larger-sample follow-up, 2026-12-12
 
-The active local snapshot has expanded to 20 event/lineup pairs, 67,707 events, 19 event-covered teams and 324 player/team rows. Its 43-entry manifest and original sources passed quality checks with zero errors; all 20 teams and all player rows matched Mongo and REST independently. The direct publisher CSV was retrieved: all 380 parsed result rows agree with the mirror although their byte hashes differ. Current warnings are 20/380 coverage, 266 unattributed events and no optional authenticated API. [Measured runs and reproduction](LARGER_SAMPLE.md) · [machine evidence](evidence/larger-sample.json).
+The earlier larger-sample snapshot expanded to 20 event/lineup pairs, 67,707 events, 19 event-covered teams and 324 player/team rows. Its 43-entry manifest and original sources passed quality checks with zero errors; all 20 teams and all player rows matched Mongo and REST independently. The direct publisher CSV was retrieved: all 380 parsed result rows agree with the mirror although their byte hashes differ. At that point warnings were 20/380 coverage, 266 unattributed events and no optional authenticated API. [Measured runs and reproduction](LARGER_SAMPLE.md) · [machine evidence](evidence/larger-sample.json).
 
-The table and observations below retain the original three-match review; they are not current twenty-match coverage claims. The private bundled quick-start cache remains three matches.
+The table and observations below retain the original three-match review; they are not current coverage claims. The private bundled quick-start cache remains three matches.
 
 Verified 2026-12-12 from the private local cache on baseline `6463602`. Counts below are observations of that snapshot, not estimates of full event coverage.
 
