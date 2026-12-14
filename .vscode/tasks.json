@@ -1,0 +1,10 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Football: Start app", "type": "process", "command": "powershell.exe", "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/scripts/run.ps1", "-Action", "Start"], "options": {"cwd": "${workspaceFolder}"}, "problemMatcher": [], "group": {"kind": "build", "isDefault": true} },
+    { "label": "Football: New live match", "type": "process", "command": "powershell.exe", "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/scripts/run.ps1", "-Action", "Live"], "options": {"cwd": "${workspaceFolder}"}, "problemMatcher": [] },
+    { "label": "Football: Setup and test", "type": "process", "command": "powershell.exe", "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/scripts/run.ps1", "-Action", "Setup"], "options": {"cwd": "${workspaceFolder}"}, "problemMatcher": [] },
+    { "label": "Football: Stop app", "type": "process", "command": "powershell.exe", "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/scripts/run.ps1", "-Action", "Stop"], "options": {"cwd": "${workspaceFolder}"}, "problemMatcher": [] },
+    { "label": "Football: Status", "type": "process", "command": "powershell.exe", "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/scripts/run.ps1", "-Action", "Status"], "options": {"cwd": "${workspaceFolder}"}, "problemMatcher": [] }
+  ]
+}

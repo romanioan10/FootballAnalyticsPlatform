@@ -6,6 +6,8 @@ Team 1 – Stucanii · Deliverable 3, weeks 11–12. Historical La Liga results 
 
 ## First run on Windows
 
+**Prefer clicking to typing?** Double-click [`run.cmd`](run.cmd), then choose **1** to start/resume or **2** for a new live match. Start Docker Desktop first. The launcher prepares missing images and initializes history only if no published history exists. It preserves existing historical coverage. See the [beginner startup tutorial](docs/STARTUP_TUTORIAL.md), [step-by-step data walkthrough](docs/DATA_WALKTHROUGH.md), and [presentation](docs/presentation/index.html) with presenter notes. VS Code tasks and an IntelliJ Compose resume configuration are included; the tutorial explains their different roles.
+
 Run the steps below from the folder containing `docker-compose.yml`. If your prompt says **MINGW64**, use the **Git Bash** commands. If it starts with **PS**, use the **PowerShell** commands. Both use the same Docker stack. Choose one shell and run one step at a time.
 
 ### 1. Check Docker Desktop
